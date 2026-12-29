@@ -13,7 +13,11 @@ npm run dev
 
 Then open <http://127.0.0.1:5173/>. Stop the server with Ctrl+C.
 
-The game is not here yet: the page currently shows a one-line scaffold message.
+Walk with WASD, the arrow keys, or the on-screen direction pad. Use the
+primitive coastal test scene to try the third-person Follow camera. The
+[prototype guide](docs/technical/movement-spike.md) covers the reference view
+and manual checks. The [world contract](docs/technical/world-contract.md)
+describes terrain and collision.
 
 ## Feedback
 
@@ -43,9 +47,9 @@ use, the command stops with an error instead of picking another port.
 | `docs/art/`, `art/` | Art direction and assets |
 | [`docs/home/`](docs/home/README.md) | Home-building design |
 
-The `docs/` and `art/` folders arrive with their own pull requests.
+## Dependencies
 
-## Development dependencies
+- **Three.js**: WebGL 2 terrain and camera.
 
 - **Vite**: development server and production build.
 - **TypeScript** and **@types/node**: type checking only. Node runs the tests directly.
