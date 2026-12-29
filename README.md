@@ -35,7 +35,7 @@ use, the command stops with an error instead of picking another port.
 | `src/` | Game code |
 | `tests/` | Automated tests, run by Node's built-in test runner |
 | `docs/technical/` | Engine, camera and world-contract decisions |
-| `docs/world/` | World design |
+| [`docs/world/`](docs/world/README.md) | World design |
 | `docs/art/`, `art/` | Art direction and assets |
 | `docs/home/` | Home-building design |
 
