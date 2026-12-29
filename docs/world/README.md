@@ -18,7 +18,7 @@ Place names are working names.
 
 ![Layout plan of the home bay: cottage in the middle, a hidden cove behind a rock spur to the west, an overlook to the east, a bluff to the north and deep water to the south](map.svg)
 
-The dotted lines show how people are likely to move. They are not tracks, and nothing like them appears in the world. All open ground between the Bluff and the water is walkable.
+The dotted lines illustrate the first-session walkthrough. Players choose where to wander across the open ground between the Bluff and the water. The walks have no in-world route markings.
 
 | # | Place | What is there | Why go | Pull from elsewhere |
 |---|---|---|---|---|
@@ -30,6 +30,16 @@ The dotted lines show how people are likely to move. They are not tracks, and no
 | 6 | Thrift Meadow and the Beck | Grass, sea pinks, a shallow stream with stepping stones | A gentle, different mood; the way up east | Flowers and running water beside home |
 | 7 | Shingle Shore | Pebbles and weathered timber under East Head | A second route east, at water level | The shore carries on past the Beck |
 | 8 | Watch Rock | Grassy rise with a flat sitting rock | The whole bay at once, including home and a glimpse of the Nook | A distinct shape against the sky |
+
+## Ground-level follow camera
+
+From the cottage door, use the low view behind the player as the design reference. Keep a clear sightline to pale sand and the edge of the tide-pool rocks when facing west. When facing east, keep the meadow opening and the outline of Watch Rock visible. Each direction should be readable as the player turns at home, with the roof and jetty as landmarks on the return.
+
+Keep the Spur between the Nook and both the cottage and Long Sand. At the pools, the rock face and daylight inside Hush Cave reveal where to turn. From Watch Rock, allow a brief glimpse across the water into the cove. The Old Glass Float becomes recognizable up close in the Nook.
+
+At ground level the Bluff rises above the open land, headland rock and the east rockfall close off the shore, and the water darkens beyond the shallows. The stone lip and gorse show the edge of Watch Rock, and the Spur reads as solid rock around the cave opening. These edges should be readable before the player reaches them.
+
+See [follow-camera checks](assumptions-and-later.md#follow-camera-checks) for the geometry assumptions and the checks still needed in the game.
 
 ## Natural boundaries
 

@@ -8,7 +8,7 @@ You begin at the door of the Boathouse Cottage with the jetty behind you and the
 
 This teaches the whole home idea before any walking: *things can go here, and they stay.*
 
-Nothing says where to go next. The view does that work: pale sand and rock shapes to the west, flowers, a stream and a high rock to the east.
+Turn at the door to see pale sand and tide-pool rocks to the west, or the meadow opening and the outline of Watch Rock to the east. Flowers and the stream come into view as you approach the meadow. Either side is open to explore.
 
 ## 2a. Wandering west
 
@@ -21,7 +21,7 @@ Nothing says where to go next. The view does that work: pale sand and rock shape
 
 - Thrift Meadow and the Beck lie just past the cottage; the Shingle Shore offers the same direction at water level.
 - Either way climbs to Watch Rock. From the top you can see the whole bay, your cottage, and anything you have placed outside it that is large enough.
-- Across the water, behind the Spur, there is a small cove you could not see from home, with a warm glint in it.
+- Across the water, behind the Spur, you glimpse a small cove hidden from home. A glint can draw your eye toward the inlet.
 
 So heading east first still leads to the discovery, by showing *that* something is there and leaving you to work out how to reach it.
 
