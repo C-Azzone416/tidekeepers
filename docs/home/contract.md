@@ -80,6 +80,13 @@ surface an engine would use: `available`, `begin`, `aim`, `confirm`, `cancel`,
 `putAway`, `discover`, plus `home`, `preview`, `loadStatus` and `writable`.
 `storage` is anything with `getItem` and `setItem`.
 
+If a discovery's save fails, its unlock stays available for the current visit.
+Repeating the discovery retries the pending home save when the session allows
+writes, and reports `saved: false` until a write succeeds. Repeating a discovery
+with an already saved home uses the session's last known save state without
+reading or writing storage. If multiple tabs write the same save version, the
+last successful write wins.
+
 ## Moving to world coordinates
 
 #3 has provisionally proposed an item transform of `x` and `z` in metres (Y up)

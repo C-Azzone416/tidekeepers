@@ -7,11 +7,13 @@ import { loadHome, saveHome } from './save.mjs';
 export function createSession(storage, content = CONTENT) {
   const loaded = loadHome(storage, content);
   let home = loaded.home;
+  let homeSaved = loaded.status === 'ok';
   let preview = null; // { itemId, slotId, check }
 
   function commit(next) {
     home = next;
-    return loaded.writable && saveHome(storage, home);
+    homeSaved = loaded.writable && saveHome(storage, home);
+    return homeSaved;
   }
 
   const idle = { ok: false, code: 'no-preview' };
@@ -69,8 +71,8 @@ export function createSession(storage, content = CONTENT) {
     discover(discoveryId) {
       const result = rules.discover(home, discoveryId, content);
       if (!result.ok) return { ok: false, code: result.code };
-      const saved = result.home === home ? loaded.writable : commit(result.home);
-      return { ok: true, unlocked: result.unlocked, saved };
+      if (result.home !== home || !homeSaved) commit(result.home);
+      return { ok: true, unlocked: result.unlocked, saved: homeSaved };
     },
   };
 }

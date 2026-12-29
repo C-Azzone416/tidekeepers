@@ -95,6 +95,42 @@ test('a failed write is reported and the change stays for this visit', () => {
   assert.equal(slotOf(s, 'driftwood-bench'), 'porch-left');
 });
 
+test('a repeated discovery retries its pending save without unlocking twice', () => {
+  const storage = fakeStorage();
+  const setItem = storage.setItem;
+  storage.setItem = () => {
+    throw new Error('quota');
+  };
+  const s = createSession(storage);
+
+  assert.deepEqual(s.discover('glass-float'), {
+    ok: true, unlocked: ['seaglass-lantern'], saved: false,
+  });
+  assert.deepEqual(s.discover('glass-float'), { ok: true, unlocked: [], saved: false });
+  assert.equal(s.begin('seaglass-lantern').ok, true);
+  assert.equal(createSession(storage).begin('seaglass-lantern').code, 'locked');
+
+  storage.setItem = setItem;
+  assert.deepEqual(s.discover('glass-float'), { ok: true, unlocked: [], saved: true });
+  assert.equal(createSession(storage).begin('seaglass-lantern').ok, true);
+});
+
+test('a persisted discovery remains a no-op in the same session and after reload', () => {
+  const storage = fakeStorage();
+  let writes = 0;
+  const setItem = storage.setItem;
+  storage.setItem = (key, value) => {
+    writes += 1;
+    setItem(key, value);
+  };
+  const s = createSession(storage);
+  assert.equal(s.discover('glass-float').saved, true);
+  const repeat = { ok: true, unlocked: [], saved: true };
+  assert.deepEqual(s.discover('glass-float'), repeat);
+  assert.deepEqual(createSession(storage).discover('glass-float'), repeat);
+  assert.equal(writes, 1);
+});
+
 test('callers cannot mutate session state', () => {
   const s = createSession(fakeStorage());
   s.home.discoveries.push('glass-float');

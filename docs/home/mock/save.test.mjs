@@ -65,6 +65,8 @@ test('a newer save written after load is not overwritten', () => {
   const newer = envelope({ version: 2 });
   storage.setItem(SAVE_KEY, newer);
   assert.equal(placeBench(s).saved, false);
+  assert.equal(s.discover('glass-float').saved, false);
+  assert.equal(s.discover('glass-float').saved, false);
   assert.equal(saveHome(storage, newHome()), false);
   assert.equal(storage.data.get(SAVE_KEY), newer);
 });
@@ -110,12 +112,16 @@ test('unrecognised discovery ids are preserved', () => {
 
 test('if the backup fails, the original is left alone', () => {
   const storage = fakeStorage({ [SAVE_KEY]: '{broken' });
+  const setItem = storage.setItem;
   storage.setItem = () => {
     throw new Error('quota');
   };
   const s = createSession(storage);
   assert.equal(s.writable, false);
   assert.equal(placeBench(s).saved, false);
+  assert.equal(s.discover('glass-float').saved, false);
+  storage.setItem = setItem;
+  assert.equal(s.discover('glass-float').saved, false);
   assert.equal(storage.data.get(SAVE_KEY), '{broken');
   assert.equal(loadMessage(s), BACKUP_FAILED_MESSAGE);
 });
@@ -132,4 +138,6 @@ test('unreadable storage still allows playing', () => {
   const s = createSession(storage);
   assert.equal(s.loadStatus, 'unavailable');
   assert.deepEqual(placeBench(s), { ok: true, saved: false });
+  assert.equal(s.discover('glass-float').saved, false);
+  assert.equal(s.discover('glass-float').saved, false);
 });
