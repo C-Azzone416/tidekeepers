@@ -6,7 +6,7 @@ Use Node 22.18 or newer. Run `npm ci` and `npm run dev` from the repository root
 2. Try both **Game view** and **Menu/UI**. Add notes, or choose **Take screenshot** to preview a synthetic image. **Remove screenshot** clears the attachment. Switching contexts also clears the attachment.
 3. Use Tab and Shift+Tab to move between controls. Space or Enter activates a focused button. Enter in Notes inserts a line break. Cancel or use Escape to return to the Feedback launcher. **Resume game** returns to play.
 4. Try an empty note, open and cancel a draft, and reopen it. Then pick **Send feedback**. Drafts live in memory for the current page. Closing the form preserves the current draft. Reloading clears it.
-5. Change **Mock delivery** outside the menu. Queue and failure each allow an explicit retry of the same reviewed payload. Offline and unconfigured retain editable notes when delivery has yet to start. Close feedback and resume play while a delivery is pending.
+5. Change **Mock delivery** outside the menu. Queue and failure let you retry the same reviewed payload or start a new draft. Starting a new draft clears the form. A queued report can still be delivered, and an unconfirmed report may already have arrived. Offline and unconfigured retain editable notes when delivery has yet to start. Close feedback and resume play while a delivery is pending.
 
 Run `npm test` for session, keyboard-event, exact vendor hash and intercepted transport coverage. Scout still needs to check native dialog focus, keyboard behavior and preview in a real Mac browser.
 

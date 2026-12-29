@@ -131,6 +131,7 @@ test('concurrent, failed, queued and mismatched receipt retries reuse immutable 
   session.edit('Review me', 'menu');
   const sending = session.submit();
   assert.equal(session.view.status, 'sending');
+  assert.equal(session.startNewDraft(), false);
   await session.submit();
   assert.equal(reports.length, 1);
   session.close();
@@ -146,6 +147,67 @@ test('concurrent, failed, queued and mismatched receipt retries reuse immutable 
   assert.equal(reports.length, 4);
   assert.ok(reports.every((report) => report === reports[0]));
   assert.deepEqual(reports[0], { id: 'same-report', notes: 'Review me', context: 'menu' });
+});
+
+test('queued or failed reports can be explicitly replaced with a new draft', async () => {
+  for (const prior of ['queued', 'failed'] as const) {
+    const reports: Report[] = [];
+    let ids = 0;
+    let online = true;
+    const session = new FeedbackSession({
+      createId: () => `submission-${++ids}`,
+      isOnline: () => online,
+      capture: { menu: async () => ({ image: png, nonblank: true }) },
+      adapter: {
+        async send(report) {
+          reports.push(report);
+          if (report.id === 'submission-2') return receipt(report);
+          if (prior === 'failed') throw new Error('Synthetic failure');
+          return { state: 'queued' };
+        },
+      },
+    });
+    session.open(true);
+    assert.equal(session.startNewDraft(), false);
+    session.edit('First note', 'menu');
+    await session.takeScreenshot();
+    await session.submit();
+    assert.equal(session.view.status, prior);
+    online = false;
+    await session.submit();
+    assert.equal(session.view.status, prior);
+    assert.equal(reports.length, 1);
+    online = true;
+    for (let reopen = 0; reopen < 2; reopen++) {
+      session.close();
+      assert.equal(session.startNewDraft(), false);
+      session.open(true);
+      assert.equal(session.view.notes, 'First note');
+      assert.equal(session.view.screenshot, png);
+      assert.equal(session.view.status, prior);
+    }
+    assert.equal(session.startNewDraft(), true);
+    assert.equal(session.view.locked, false);
+    assert.equal(session.view.status, 'draft');
+    assert.equal(session.view.notes, '');
+    assert.equal(session.view.screenshot, undefined);
+    assert.equal(session.view.context, 'menu');
+    assert.equal(reports.length, 1);
+    assert.equal(ids, 1);
+
+    session.edit('Different note', 'menu');
+    session.close();
+    session.open(true);
+    assert.equal(session.view.notes, 'Different note');
+    await session.submit();
+    assert.deepEqual(reports, [
+      { id: 'submission-1', notes: 'First note', context: 'menu', screenshot: png },
+      { id: 'submission-2', notes: 'Different note', context: 'menu' },
+    ]);
+    assert.equal(session.view.status, 'received');
+    assert.equal(session.view.context, 'menu');
+    assert.equal(session.startNewDraft(), false);
+  }
 });
 
 test('capture is opt-in, context-specific, removable, and only travels on explicit submit', async () => {

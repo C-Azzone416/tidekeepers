@@ -41,6 +41,10 @@ export function mountFeedback({ menu, isMenuOpen, ...options }: FormOptions) {
       <p data-status role="status" aria-atomic="true"></p>
       <button type="submit">Send feedback</button>
       <button type="button" data-close>Cancel</button>
+      <div data-draft-actions hidden>
+        <button type="button" data-new-draft>Start a new draft</button>
+        <p data-draft-help></p>
+      </div>
     </form>
   `;
   const form = dialog.querySelector('form')!;
@@ -54,6 +58,9 @@ export function mountFeedback({ menu, isMenuOpen, ...options }: FormOptions) {
   const preview = form.querySelector('img')!;
   const submit = form.querySelector<HTMLButtonElement>('[type=submit]')!;
   const closeButton = form.querySelector<HTMLButtonElement>('[data-close]')!;
+  const draftActions = form.querySelector<HTMLElement>('[data-draft-actions]')!;
+  const newDraft = form.querySelector<HTMLButtonElement>('[data-new-draft]')!;
+  const draftHelp = form.querySelector<HTMLElement>('[data-draft-help]')!;
   let previewImage: Blob | undefined;
   let previewUrl: string | undefined;
 
@@ -84,6 +91,14 @@ export function mountFeedback({ menu, isMenuOpen, ...options }: FormOptions) {
     submit.setAttribute('aria-disabled', String(view.status === 'sending' || view.capturing));
     submit.textContent = view.locked && view.status !== 'sending' ? 'Retry delivery' : 'Send feedback';
     closeButton.textContent = view.locked || view.status === 'received' ? 'Close' : 'Cancel';
+    draftActions.hidden = !view.canStartNewDraft;
+    if (view.canStartNewDraft) {
+      const help = view.status === 'queued'
+        ? 'This clears the form. Queued delivery can still complete.'
+        : 'This clears the form. The previous report may already have arrived.';
+      draftHelp.textContent = help;
+      newDraft.setAttribute('aria-description', help);
+    }
   }
 
   function close() {
@@ -129,6 +144,11 @@ export function mountFeedback({ menu, isMenuOpen, ...options }: FormOptions) {
     if (session.view.error) notes.focus();
     await result;
     render();
+  });
+  newDraft.addEventListener('click', () => {
+    if (!session.startNewDraft()) return;
+    render();
+    notes.focus();
   });
   closeButton.addEventListener('click', close);
   dialog.addEventListener('cancel', (event) => {

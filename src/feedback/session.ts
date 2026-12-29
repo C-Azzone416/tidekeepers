@@ -51,7 +51,12 @@ export class FeedbackSession {
   }
 
   get view() {
-    return { ...this.#state, locked: !!this.#pending, capturing: !!this.#captureRequest };
+    return {
+      ...this.#state,
+      locked: !!this.#pending,
+      capturing: !!this.#captureRequest,
+      canStartNewDraft: this.#canStartNewDraft,
+    };
   }
 
   open(menuOpen: boolean) {
@@ -116,6 +121,20 @@ export class FeedbackSession {
     }
   }
 
+  get #canStartNewDraft() {
+    return this.#state.open && (this.#state.status === 'failed' || this.#state.status === 'queued');
+  }
+
+  startNewDraft() {
+    if (!this.#canStartNewDraft) return false;
+    this.#pending = undefined;
+    this.removeScreenshot();
+    this.#state.notes = '';
+    this.#state.error = '';
+    this.#state.status = 'draft';
+    return true;
+  }
+
   async submit() {
     if (!this.#state.open || this.#state.status === 'sending' || this.#captureRequest) return;
     const notes = this.#state.notes.trim();
@@ -129,8 +148,8 @@ export class FeedbackSession {
       return;
     }
     if (this.#options.isOnline?.() === false) {
-      // Preserve an already acknowledged queue entry if retry is attempted offline.
-      if (this.#state.status !== 'queued') this.#state.status = 'offline';
+      // Keep the prior delivery result and its available actions on an offline retry.
+      if (!this.#pending) this.#state.status = 'offline';
       return;
     }
 
