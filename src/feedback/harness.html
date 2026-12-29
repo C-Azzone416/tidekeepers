@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tidekeepers feedback harness</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./harness.css">
+</head>
+<body>
+  <main>
+    <h1>Feedback harness</h1>
+    <p>Mock delivery only. Use the arrow keys to move and C to switch camera.</p>
+    <label>Mock delivery
+      <select id="delivery">
+        <option value="received">Receive</option>
+        <option value="queued">Queue, then receive on retry</option>
+        <option value="failed">Fail, then receive on retry</option>
+        <option value="offline">Offline</option>
+        <option value="unconfigured">Unconfigured</option>
+      </select>
+    </label>
+    <p id="state"></p>
+    <button type="button" id="open-menu" aria-controls="menu" aria-expanded="false">Game menu</button>
+    <section id="menu" aria-label="Game menu" hidden>
+      <h2>Game menu</h2>
+      <button type="button" id="resume">Resume game</button>
+    </section>
+  </main>
+  <script type="module" src="./harness.ts"></script>
+</body>
+</html>
