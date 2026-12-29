@@ -21,6 +21,8 @@
   <ellipse cx="215" cy="455" rx="70" ry="42" fill="#c5c3b4"/>
   <g fill="#6fb6c4" stroke="#3d7a87"><ellipse cx="190" cy="445" rx="16" ry="10"/><ellipse cx="228" cy="462" rx="20" ry="12"/><ellipse cx="240" cy="435" rx="11" ry="8"/></g>
   <path d="M40 505 L150 500 L292 518 L296 532 L170 538 L40 540 Z" fill="#8d8a7e" stroke="#4d4a42"/>
+  <path d="M207 507 L205 520 L205 536" fill="none" stroke="#4d4a42" stroke-width="15"/>
+  <path d="M207 507 L205 520 L205 536" fill="none" stroke="#dfe6c4" stroke-width="11"/>
   <ellipse cx="190" cy="575" rx="40" ry="22" fill="#f0dca4" stroke="#b08a2e" stroke-width="3" stroke-dasharray="5 4"/>
   <path d="M40 440 L80 470 L100 505 L40 505 Z M40 540 L110 540 L130 600 L150 655 L100 668 L70 605 L40 560 Z" fill="#8d8a7e" stroke="#4d4a42"/>
 
@@ -34,8 +36,7 @@
   <g fill="none" stroke="#7a4b12" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round">
     <path d="M495 385 C440 420 360 440 300 440 C270 440 250 445 225 450"/>
     <path d="M470 350 C390 320 260 340 210 420"/>
-    <path d="M210 480 L205 510"/>
-    <path d="M205 540 L195 560"/>
+    <path d="M210 480 L207 507 L205 520 L205 536 L195 560"/>
     <path d="M540 360 C600 320 660 300 705 320 C760 340 820 370 855 430"/>
     <path d="M540 400 C620 430 690 450 750 490"/>
     <path d="M740 470 C790 450 830 440 855 440"/>
@@ -55,7 +56,8 @@
     <text x="505" y="318" text-anchor="middle" font-weight="bold">Boathouse Cottage + home plot</text>
     <text x="412" y="425" text-anchor="middle">Long Sand</text>
     <text x="215" y="400" text-anchor="middle">Glass Pools</text>
-    <text x="305" y="515">Hush Cave (through the Spur)</text>
+    <path d="M215 520 L305 498 H317" fill="none" stroke="#1f2a14"/>
+    <text x="322" y="503">Hush Cave (through the Spur)</text>
     <text x="150" y="630" font-weight="bold">Keeper's Nook</text>
     <text x="55" y="425">West Head</text>
     <text x="610" y="250">Thrift Meadow</text>
