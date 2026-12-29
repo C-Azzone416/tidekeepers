@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 800" width="1000" height="800" font-family="Helvetica, Arial, sans-serif" font-size="15" role="img" aria-labelledby="t d">
+  <title id="t">Tidekeepers first region: layout plan</title>
+  <desc id="d">A south-facing bay with the Boathouse Cottage in the middle. West: Long Sand, Glass Pools, Hush Cave through a rock spur to the hidden Keeper's Nook, and West Head. East: Thrift Meadow, the Beck stream, Shingle Shore and Watch Rock on East Head. The Bluff closes the north and deep water closes the south.</desc>
+
+  <!-- sea -->
+  <rect width="1000" height="800" fill="#9cc7d6"/>
+  <text x="500" y="690" text-anchor="middle" font-size="20" fill="#1d4757">DEEP WATER (boundary)</text>
+
+  <!-- land -->
+  <path d="M40 90 H960 V600 L905 625 L850 590 L800 505 L700 470 L600 445 L500 432 L400 440 L300 455 L255 475 L235 508 L292 518 L296 532 L230 540 L245 570 L225 600 L180 612 L150 655 L100 668 L70 605 L40 560 Z" fill="#dfe6c4" stroke="#4d5b3a" stroke-width="2"/>
+
+  <!-- shallows -->
+  <path d="M255 488 L300 470 L400 454 L500 446 L600 459 L700 484 L790 518 L840 600" fill="none" stroke="#e8f6f6" stroke-width="12" stroke-linecap="round"/>
+
+  <!-- the Bluff -->
+  <path d="M40 0 H960 V170 L820 190 L660 170 L500 200 L340 172 L180 195 L40 170 Z" fill="#8d8a7e" stroke="#4d4a42" stroke-width="2"/>
+  <text x="500" y="140" text-anchor="middle" font-size="20" fill="#fff">THE BLUFF: rock face and gorse (boundary)</text>
+
+  <!-- sands, pools, rock -->
+  <path d="M265 465 L300 415 L450 402 L560 415 L540 437 L400 442 L300 456 Z" fill="#f0dca4"/>
+  <ellipse cx="215" cy="455" rx="70" ry="42" fill="#c5c3b4"/>
+  <g fill="#6fb6c4" stroke="#3d7a87"><ellipse cx="190" cy="445" rx="16" ry="10"/><ellipse cx="228" cy="462" rx="20" ry="12"/><ellipse cx="240" cy="435" rx="11" ry="8"/></g>
+  <path d="M40 505 L150 500 L292 518 L296 532 L170 538 L40 540 Z" fill="#8d8a7e" stroke="#4d4a42"/>
+  <ellipse cx="190" cy="575" rx="40" ry="22" fill="#f0dca4" stroke="#b08a2e" stroke-width="3" stroke-dasharray="5 4"/>
+  <path d="M40 440 L80 470 L100 505 L40 505 Z M40 540 L110 540 L130 600 L150 655 L100 668 L70 605 L40 560 Z" fill="#8d8a7e" stroke="#4d4a42"/>
+
+  <!-- east side -->
+  <path d="M690 190 C675 260 720 330 690 390 C670 425 690 450 700 470" fill="none" stroke="#4e93ad" stroke-width="9"/>
+  <path d="M710 455 L795 488 L835 550 L780 530 L720 495 Z" fill="#cfcabb"/>
+  <path d="M820 330 L960 300 V600 L905 625 L850 590 L800 505 Z" fill="#c3cb9e" stroke="#4d5b3a" stroke-width="2"/>
+  <path d="M960 300 V600 L905 625 L880 608 L925 570 L925 320 Z" fill="#8d8a7e"/>
+
+  <!-- possible routes: loose suggestions, not paths in the world -->
+  <g fill="none" stroke="#7a4b12" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round">
+    <path d="M495 385 C440 420 360 440 300 440 C270 440 250 445 225 450"/>
+    <path d="M470 350 C390 320 260 340 210 420"/>
+    <path d="M210 480 L205 510"/>
+    <path d="M205 540 L195 560"/>
+    <path d="M540 360 C600 320 660 300 705 320 C760 340 820 370 855 430"/>
+    <path d="M540 400 C620 430 690 450 750 490"/>
+    <path d="M740 470 C790 450 830 440 855 440"/>
+  </g>
+
+  <!-- sightline -->
+  <path d="M845 455 L235 570" fill="none" stroke="#8b1e3f" stroke-width="2" stroke-dasharray="10 6"/>
+  <text x="575" y="565" text-anchor="middle" fill="#8b1e3f">sightline: Watch Rock sees into the Nook</text>
+
+  <!-- home -->
+  <rect x="455" y="330" width="100" height="70" rx="8" fill="none" stroke="#7a4b12" stroke-width="2" stroke-dasharray="6 4"/>
+  <path d="M478 385 V360 L500 342 L522 360 V385 Z" fill="#b5503c" stroke="#5c241a" stroke-width="2"/>
+  <rect x="493" y="398" width="14" height="50" fill="#9a7448" stroke="#5a3f22"/>
+
+  <!-- labels -->
+  <g fill="#1f2a14">
+    <text x="505" y="318" text-anchor="middle" font-weight="bold">Boathouse Cottage + home plot</text>
+    <text x="412" y="425" text-anchor="middle">Long Sand</text>
+    <text x="215" y="400" text-anchor="middle">Glass Pools</text>
+    <text x="305" y="515">Hush Cave (through the Spur)</text>
+    <text x="150" y="630" font-weight="bold">Keeper's Nook</text>
+    <text x="55" y="425">West Head</text>
+    <text x="610" y="250">Thrift Meadow</text>
+    <text x="702" y="225">the Beck</text>
+    <text x="720" y="535">Shingle Shore</text>
+    <text x="830" y="290">East Head</text>
+    <text x="785" y="420">Watch Rock</text>
+  </g>
+
+  <!-- numbered annotations, keyed to README.md -->
+  <g fill="#fff" stroke="#222" stroke-width="2">
+    <circle cx="440" cy="335" r="14"/><circle cx="345" cy="425" r="14"/><circle cx="160" cy="430" r="14"/><circle cx="180" cy="520" r="14"/><circle cx="190" cy="577" r="14"/><circle cx="640" cy="330" r="14"/><circle cx="765" cy="505" r="14"/><circle cx="865" cy="445" r="14"/>
+  </g>
+  <g fill="#222" text-anchor="middle" font-weight="bold">
+    <text x="440" y="340">1</text><text x="345" y="430">2</text><text x="160" y="435">3</text><text x="180" y="525">4</text><text x="190" y="582">5</text><text x="640" y="335">6</text><text x="765" y="510">7</text><text x="865" y="450">8</text>
+  </g>
+
+  <!-- key -->
+  <rect y="720" width="1000" height="80" fill="#fff"/>
+  <g fill="#222">
+    <text x="40" y="750">North is up. Not to scale. Layout only: no camera, art style or engine implied.</text>
+    <path d="M40 773 H90" stroke="#7a4b12" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round"/><text x="100" y="778">a likely route (nothing drawn in the world)</text>
+    <rect x="450" y="764" width="30" height="18" fill="#8d8a7e"/><text x="490" y="778">solid rock</text>
+    <rect x="600" y="764" width="30" height="18" fill="none" stroke="#7a4b12" stroke-width="2" stroke-dasharray="6 4"/><text x="640" y="778">home plot</text>
+    <rect x="760" y="764" width="30" height="18" fill="#f0dca4" stroke="#b08a2e" stroke-width="3" stroke-dasharray="5 4"/><text x="800" y="778">hidden area</text>
+  </g>
+</svg>
