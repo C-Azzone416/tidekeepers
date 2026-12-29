@@ -1,10 +1,10 @@
 # Home placement and persistence (issue #4)
 
-Design and mock only. No engine, camera or world layout is chosen here.
+Design and mock only. The home placement flow is designed for the follow camera.
 
 - This file: the loop, placement rules, walkthrough, acceptance scenarios.
 - [contract.md](contract.md): item, slot, placement and save data.
-- [ui.md](ui.md): UI states and error wording.
+- [ui.md](ui.md): UI states, error wording and follow-camera acceptance.
 - [mock/](mock/): isolated, zero-dependency ES modules with tests.
 
 Run the tests from the repository root:
