@@ -37,7 +37,7 @@ use, the command stops with an error instead of picking another port.
 | `docs/technical/` | Engine, camera and world-contract decisions |
 | [`docs/world/`](docs/world/README.md) | World design |
 | `docs/art/`, `art/` | Art direction and assets |
-| `docs/home/` | Home-building design |
+| [`docs/home/`](docs/home/README.md) | Home-building design |
 
 The `docs/` and `art/` folders arrive with their own pull requests.
 
