@@ -16,17 +16,18 @@ node --test docs/home/mock/*.test.mjs
 ## The loop
 
 1. **At home, straight away:** the Driftwood bench is ready to place.
-2. **Wander (optional):** somewhere out on the coast is an Old glass float.
-3. **Find it:** the Sea-glass lantern is unlocked and saved at once. There is
-   nothing to carry, collect or craft.
-4. **Return when you like:** place the lantern under the eave or beside the door.
-5. **Change your mind:** move either decoration, put it away, or cancel.
-6. **Reload:** the home is as you last confirmed it.
+2. **Wander (optional):** find the Old Glass Float at Keeper’s Nook.
+3. **Return when you like:** place the Sea-glass Lantern under the eave or beside
+   the door.
+4. **Change your mind:** move either decoration, put it away, or cancel.
+5. **Reload:** the home is as you last confirmed it.
 
 The visible change: the bare porch gains a bench, then a lantern that casts a
-soft green-blue light. The light and models are art-direction work (#2). Where
-the float sits belongs to the world design (#1); it only needs to report the
-discovery id `glass-float`.
+soft green-blue light. The light and models are art-direction work (#2).
+
+Finding the float immediately unlocks the Sea-glass Lantern and saves the
+discovery. The player carries no item. The world reports `glass-float` when
+the player finds it, and the lantern is ready to place when they return home.
 
 ## Initial rules
 
@@ -92,7 +93,6 @@ fields, AI or taming exist now.
   contract. See [contract.md](contract.md#moving-to-world-coordinates).
 - The engine decides how the player picks an item and aims (keyboard now, touch
   later), and when the player counts as being at home.
-- Item names, the lantern and the float are placeholders for #1 and #2 to adjust.
 
 ## Limits of the mock
 
