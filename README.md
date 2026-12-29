@@ -15,6 +15,10 @@ Then open <http://127.0.0.1:5173/>. Stop the server with Ctrl+C.
 
 The game is not here yet: the page currently shows a one-line scaffold message.
 
+## Feedback
+
+See the [local feedback setup guide](src/feedback/README.md) for the mock harness and live delivery prerequisites.
+
 ## Commands
 
 | Command | What it does |

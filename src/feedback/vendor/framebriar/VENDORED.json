@@ -1,0 +1,12 @@
+{
+  "upstream": "Framebriar",
+  "commit": "855a8a7b21602443ee9d319a9e7c2077145787b8",
+  "license": "MIT",
+  "sha256": {
+    "LICENSE": "2ef7ca69fa9d6aefc4ec1082da8a2861f5cca578b8ac63f74a7f69592208feaf",
+    "adapters/browser/local-export.mjs": "3ca4cd49e8f14ef301d35fdba92ec9e51ade81c7f76a551a43e0f91f0d8c7e24",
+    "src/protocol.mjs": "d4997aa410f92eba822e0e46a07d7dda234b338ec99d916d3644fd16e3e193d9",
+    "adapters/browser/submit-feedback.mjs": "a138f327f5ac3b0468a58f88e1d16280381db46ca6967b2b4c6882b82fe3a864",
+    "adapters/browser/telemetry.mjs": "93e71374f56ab8f40a3a8eaeefd9d2f6f24d60419f8cfb6b9e5d8b90659b56cf"
+  }
+}
