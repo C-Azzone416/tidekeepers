@@ -6,8 +6,8 @@ The first region keeps this list very short.
 
 | Thing | Where | What you can do | Effect |
 |---|---|---|---|
-| Starter decoration | Doorstep | Place and reposition in the home plot | Home changes before any exploring |
-| Glass lantern | Keeper's Nook | Pick up (once) | Unlocks the lantern as a home option |
+| Driftwood Bench (`driftwood-bench`) | Decorate at the home plot | Place from the start and reposition later | Home changes before any exploring |
+| Old Glass Float (`glass-float`) | Keeper's Nook | Interact once to discover it | Immediately unlocks the Sea-glass Lantern (`seaglass-lantern`) and saves the discovery |
 | Placed decorations | Home plot | Select and reposition | Saved, and still there on return |
 
 Placement controls, snapping, bounds and saving are defined by the home-building design ([issue #4](https://github.com/C-Azzone416/tidekeepers/issues/4), `docs/home/`). This folder only says where things are and what finding them means.
@@ -22,13 +22,15 @@ Water and ground that look shallow or open are walkable. The Beck can be crossed
 
 - Only interactable things get the "you can use this" cue, and only when you are close.
 - The cue must not rely on colour or sound alone.
-- Do not scatter decorative objects that look like the lantern or starter decoration.
+- Give the Old Glass Float a distinct appearance so decorative objects do not look collectible.
 
 ## Discoveries and building options
 
 | Discovery | Required? | Building option unlocked | In first playtest? |
 |---|---|---|---|
-| None | n/a | Starter decoration, available from the start | Yes |
-| Glass lantern, Keeper's Nook | No | Lantern (a light for the home plot) | Yes |
+| None | n/a | Driftwood Bench (`driftwood-bench`), available through Decorate from the start | Yes |
+| Old Glass Float (`glass-float`), Keeper's Nook | No | Sea-glass Lantern (`seaglass-lantern`), available through Decorate immediately after discovery | Yes |
+
+The unlock is saved at discovery, and the player returns home empty-handed.
 
 Rules for any later discovery: it is optional, it is found by looking rather than by being told, it adds an option without taking one away, and it never gates walking or the ability to decorate.

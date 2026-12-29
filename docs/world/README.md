@@ -11,7 +11,7 @@ Place names are working names.
 ## The idea in three lines
 
 - **Where to wander:** along the bay. West to sand, pools and a rocky headland; east through a meadow to a high rock with a view.
-- **Why come home:** home is the one place you can change. What you find becomes part of it.
+- **Why come home:** home is the one place you can change. What you find can give you another way to decorate it.
 - **How to get back:** follow the water. The shore from anywhere leads to the boathouse.
 
 ## Map
@@ -22,11 +22,11 @@ The dotted lines show how people are likely to move. They are not tracks, and no
 
 | # | Place | What is there | Why go | Pull from elsewhere |
 |---|---|---|---|---|
-| 1 | Boathouse Cottage and home plot | Start point, jetty, a clear plot to decorate, the starter decoration | Make it yours | Roof and jetty are the bay's main landmark |
+| 1 | Boathouse Cottage and home plot | Start point, jetty, a clear plot and a Driftwood Bench available through Decorate | Make it yours | Roof and jetty are the bay's main landmark |
 | 2 | Long Sand | Open beach, driftwood, shallows you can wade | The easiest first stroll | Seen from the doorstep |
 | 3 | Glass Pools | Flat rock and tide pools under West Head | Look closely; small life and colour | Glints and rock shapes past the sand |
 | 4 | Hush Cave | A short, dim passage through the Spur, lit from both ends | Curiosity: the Spur is otherwise a wall | Daylight at the far end, sound of water (with a visible cue too, such as ripple light) |
-| 5 | Keeper's Nook | Hidden cove with a wrecked rowing boat and the glass lantern | The first discovery | Screened from home and beach; glimpsed from Watch Rock |
+| 5 | Keeper's Nook | Hidden cove with a wrecked rowing boat and the Old Glass Float | The first discovery unlocks the Sea-glass Lantern for home | Screened from home and beach; glimpsed from Watch Rock |
 | 6 | Thrift Meadow and the Beck | Grass, sea pinks, a shallow stream with stepping stones | A gentle, different mood; the way up east | Flowers and running water beside home |
 | 7 | Shingle Shore | Pebbles and weathered timber under East Head | A second route east, at water level | The shore carries on past the Beck |
 | 8 | Watch Rock | Grassy rise with a flat sitting rock | The whole bay at once, including home and a glimpse of the Nook | A distinct shape against the sky |

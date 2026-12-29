@@ -4,7 +4,7 @@ About 10 minutes, at the player's own pace. The order below is an example. Only 
 
 ## 1. Home
 
-You begin at the door of the Boathouse Cottage with the jetty behind you and the bay open to both sides. A **starter decoration** sits on the doorstep. You can place it in the home plot straight away, move it later, or ignore it.
+You begin at the door of the Boathouse Cottage with the jetty behind you and the bay open to both sides. The **Decorate** prompt gives you access to the **Driftwood Bench** right away. You can place it in the home plot, move it later, or leave the plot bare.
 
 This teaches the whole home idea before any walking: *things can go here, and they stay.*
 
@@ -15,7 +15,7 @@ Nothing says where to go next. The view does that work: pale sand and rock shape
 - Long Sand gives easy, open walking and shallows to splash in.
 - The Glass Pools slow you down with detail.
 - Beyond the pools the Spur blocks the way, except for a dark notch with daylight at its far end: Hush Cave.
-- Through it lies Keeper's Nook, sheltered and quiet, with an old rowing boat and, hanging from its prow, a **glass lantern**.
+- Through it lies Keeper's Nook, sheltered and quiet, with an old rowing boat and, hanging from its prow, the **Old Glass Float**.
 
 ## 2b. Wandering east
 
@@ -27,15 +27,15 @@ So heading east first still leads to the discovery, by showing *that* something 
 
 ## 3. The discovery (optional)
 
-Picking up the lantern is a single action. A brief, quiet acknowledgement says it can now go up at home. There is no score, counter or "1 of N".
+Interact once with the Old Glass Float to find it. The discovery immediately unlocks the **Sea-glass Lantern** and saves the unlock. A brief, quiet acknowledgement tells you the lantern is available at home. You can head back empty-handed. There is no score, counter or "1 of N".
 
-Nobody has to find it. A session spent placing the starter decoration and walking the bay is complete and fine. The lantern stays where it is for another day.
+Nobody has to find it. A session spent placing the Driftwood Bench and walking the bay is complete and fine. The float can wait for another day.
 
 ## 4. Coming home
 
-Follow the shore back. At the home plot the lantern is now a placement option. Hang or set it, move it if you like. It lights the doorstep, a change you notice immediately and can spot again from around the bay where the view allows.
+Follow the shore back. Open Decorate at the home plot to place the Sea-glass Lantern. Hang it under the eave or set it beside the door, and move it if you like. It lights the doorstep, a change you notice immediately and can spot again from around the bay where the view allows.
 
-That is the loop: **wander, find, bring home, see home change.** The player goes out again because the view from Watch Rock and the empty room on the plot both suggest there is more, not because anything tells them to.
+That is the loop: **wander, discover, return, decorate.** The player goes out again because the view from Watch Rock and the empty room on the plot both suggest there is more, not because anything tells them to.
 
 ## Playtest check
 
