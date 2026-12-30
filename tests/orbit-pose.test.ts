@@ -1,0 +1,98 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { Box3, PerspectiveCamera, Vector3 } from 'three';
+import { createLookInput } from '../src/look-input.ts';
+import { stepOrbitPose } from '../src/orbit-pose.ts';
+import type { OrbitPoseState } from '../src/orbit-pose.ts';
+
+const avatar = { x:0,z:0 };
+const orbit = { yaw:0,pitch:Math.atan2(1.55,5.8),distance:Math.hypot(1.55,5.8) };
+const projection = { near:.04,aspect:16/9,fieldOfView:48 };
+const flat = () => 0;
+const length = (a: { x:number;y:number;z:number }) => Math.hypot(a.x,a.y-1.1,a.z);
+
+function cameraAt(pose: Pick<ReturnType<typeof stepOrbitPose>, 'eye' | 'target'>) {
+  const camera = new PerspectiveCamera(projection.fieldOfView,projection.aspect,projection.near,700);
+  camera.position.set(pose.eye.x,pose.eye.y,pose.eye.z);
+  camera.lookAt(pose.target.x,pose.target.y,pose.target.z);
+  camera.updateMatrixWorld();
+  return camera;
+}
+
+const close = (actual:number,expected:number) => assert.ok(Math.abs(actual-expected)<1e-8);
+
+test('nearby solids that miss the eye path preserve true radius, view pitch and body framing', () => {
+  const surface = { ground: flat,slopeBound:1,
+    solids:[{ min:{x:1.3,y:0,z:1.5},max:{x:2.6,y:5.3,z:3.1} }] };
+  for (const rate of [30,60,120]) {
+    let state: OrbitPoseState | undefined;
+    let initial: {radius:number; aimY:number; x:number; y:number} | undefined;
+    for(let frame=0;frame<=4*rate;frame++) {
+      const view=stepOrbitPose(avatar,{ ...orbit,yaw:frame/(4*rate)*Math.PI*2 },projection,surface,1/rate,state);
+      state=view.state;
+      const camera=cameraAt(view);
+      const direction=camera.getWorldDirection(new Vector3());
+      const body=new Vector3(0,.92,0).project(camera);
+      const result={radius:length(view.eye),aimY:direction.y,x:body.x,y:body.y};
+      initial??=result;
+      close(view.correction,0);
+      close(result.radius,initial.radius);
+      close(result.aimY,initial.aimY);
+      close(result.x,initial.x);
+      close(result.y,initial.y);
+    }
+  }
+});
+
+test('a crossing avoids the wall, keeps the body framed and settles once the path clears', () => {
+  const solid={ min:{x:2.1,y:0,z:4.3},max:{x:3.7,y:4.4,z:5.8} };
+  const box=new Box3(new Vector3(solid.min.x,solid.min.y,solid.min.z),new Vector3(solid.max.x,solid.max.y,solid.max.z));
+  const surface={ ground:flat,slopeBound:1,solids:[solid] };
+  for(const rate of [30,60,120]) {
+    let state: OrbitPoseState | undefined;
+    let prior: Vector3 | undefined;
+    let maxCorrection=0;
+    for(let i=0;i<=3*rate;i++) {
+      const view=stepOrbitPose(avatar,{ ...orbit,yaw:Math.min(i/rate,1.2) },projection,surface,1/rate,state);
+      state=view.state;
+      maxCorrection=Math.max(maxCorrection,view.correction);
+      const camera=cameraAt(view);
+      const body=new Vector3(0,.92,0).project(camera);
+      assert.ok(Math.abs(body.y)<.94 && Math.abs(body.x)<.9);
+      for(const x of [-1,1]) for(const y of [-1,1]) {
+        const near=new Vector3(x,y,-1).unproject(camera);
+        assert.ok(!box.containsPoint(near) && near.y>0);
+      }
+      if(prior) {
+        const position=camera.position;
+        assert.ok(prior.distanceTo(position)<.30*60/rate);
+        for(const t of [.25,.5,.75]) assert.ok(!box.containsPoint(prior.clone().lerp(position,t)));
+      }
+      prior=camera.position.clone();
+      if(i===3*rate) assert.ok(view.correction<.01);
+    }
+    assert.ok(maxCorrection>.3);
+  }
+});
+
+test('sideways pointer noise cannot add tilt, while deliberate tilt and invert still work', () => {
+  for (const invert of [false,true]) {
+    const input=createLookInput();
+    if(invert) input.invertTilt();
+    assert.ok(input.start(1,0,0,true,0,false));
+    let yaw=0;
+    for(let i=1;i<=40;i++) {
+      input.drag(1,i*6,i*.45);
+      const delta=input.read(1/60,0,0);
+      yaw+=delta.yaw;
+      close(delta.pitch,0);
+    }
+    assert.ok(yaw<-.5);
+    let pitch=0;
+    for(let i=1;i<=24;i++) {
+      input.drag(1,240,18+i*2);
+      pitch+=input.read(1/60,0,0).pitch;
+    }
+    assert.ok(invert ? pitch<-.08 : pitch>.08);
+  }
+});

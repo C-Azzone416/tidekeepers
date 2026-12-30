@@ -7,7 +7,7 @@ const limit = (value: number, max: number) => Math.max(-max, Math.min(max, value
 function pendingLook() { return { horizontal: 0, vertical: 0, zoom: 0 }; }
 
 export function createLookInput() {
-  let pointer: { id: number; x: number; y: number; pending: ReturnType<typeof pendingLook> } | undefined;
+  let pointer: { id: number; x: number; y: number; recentX: number; recentY: number; pending: ReturnType<typeof pendingLook> } | undefined;
   let accepted = pendingLook();
   let speedIndex = 1;
   let inverted = false;
@@ -30,14 +30,23 @@ export function createLookInput() {
     resetSettings() { speedIndex = 1; inverted = false; },
     start(id: number, x: number, y: number, onCanvas: boolean, button: number, blocked: boolean) {
       if (!onCanvas || button !== 0 || blocked || pointer) return false;
-      pointer = { id, x, y, pending: pendingLook() };
+      pointer = { id, x, y, recentX: 0, recentY: 0, pending: pendingLook() };
       return true;
     },
     drag(id: number, x: number, y: number) {
       if (pointer?.id !== id) return;
       const { pending } = pointer;
-      pending.horizontal = limit(pending.horizontal + x - pointer.x, 260);
-      pending.vertical = limit(pending.vertical + y - pointer.y, 220);
+      const dx = x - pointer.x;
+      const dy = y - pointer.y;
+      pointer.recentX = pointer.recentX * .58 + dx;
+      pointer.recentY = pointer.recentY * .58 + dy;
+      pending.horizontal = limit(pending.horizontal + dx, 260);
+      // Ignore vertical noise in predominantly sideways drags, but allow
+      // deliberate diagonal tilt or a change of direction mid-gesture.
+      if (Math.abs(pointer.recentY) >= Math.max(1.5, Math.abs(pointer.recentX) * .35) &&
+        Math.abs(dy) >= Math.abs(dx) * .24) {
+        pending.vertical = limit(pending.vertical + dy, 220);
+      }
       pointer.x = x;
       pointer.y = y;
     },
