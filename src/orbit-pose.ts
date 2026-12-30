@@ -129,24 +129,21 @@ export function stepOrbitPose(
   let contact: CameraBox | undefined;
   let contactTime = 0;
   if (previous) {
-    const recovery = 1 - settle(dt,7);
-    const offset = {
-      x: previous.eye.x - previous.nominal.x,
-      y: previous.eye.y - previous.nominal.y,
-      z: previous.eye.z - previous.nominal.z,
-    };
-    const previousRadius = Math.hypot(previous.eye.x - player.x,previous.eye.z - player.z);
-    const excess = clamp(previousRadius - boom - 1,0,2);
-    const release = limitOffset(mix({ x:0,y:0,z:0 },offset,recovery), (2.5 + excess) * dt);
+    const recovery = 1 - settle(dt,9);
+    const offset = { x:previous.eye.x - previous.nominal.x, y:0, z:previous.eye.z - previous.nominal.z };
+    const error = Math.hypot(offset.x,offset.z);
+    const recoverySpeed = 2.5 + clamp(error - .5,0,3);
+    const release = limitOffset(mix({ x:0,y:0,z:0 },offset,recovery), recoverySpeed * dt);
+    const retainedLift = previous.eye.y - previous.nominal.y;
     intended = {
       x: nominal.x + offset.x - release.x,
-      y: nominal.y + offset.y - release.y,
+      y: nominal.y + retainedLift - clamp(retainedLift * recovery,-2.5*dt,2.5*dt),
       z: nominal.z + offset.z - release.z,
     };
     contact = sweep(previous.eye,{ ...nominal,y:Math.max(nominal.y,minimumY(nominal)) },
       surface.solids,padding)?.box;
     contactTime = contact ? (contact === previous.contact ? previous.contactTime : 0) + dt : 0;
-    let roof = contact && contactTime > .09 && distance(previous.eye,nominal) > .48
+    let roof = contact && contactTime > .075 && distance(previous.eye,nominal) > .48
       ? contact.max.y + padding + .04 : nominal.y;
     // Only anticipate a collision if the current orbit/translation actually
     // sweeps into a solid shortly ahead. Nearby walls off that path are inert.
@@ -175,28 +172,25 @@ export function stepOrbitPose(
       }
     }
     if (roof > nominal.y) intended = {
-      ...intended, y: Math.max(intended.y,Math.min(roof,previous.eye.y + 4 * dt)),
+      ...intended, y: Math.max(intended.y,Math.min(roof,previous.eye.y + 4.8 * dt)),
     };
-    const radialX = intended.x - player.x, radialZ = intended.z - player.z;
-    const radial = Math.hypot(radialX,radialZ);
-    const requestedRadius = Math.hypot(nominal.x - player.x,nominal.z - player.z);
-    const bounded = clamp(radial, Math.min(3.45,requestedRadius), requestedRadius + .75);
-    if (radial > .01 && radial !== bounded) {
-      intended = {
-        ...intended,
-        x: player.x + radialX * bounded / radial,
-        z: player.z + radialZ * bounded / radial,
-      };
-    }
     const translation = limitOffset({
-      x:intended.x-previous.eye.x, y:intended.y-previous.eye.y, z:intended.z-previous.eye.z,
-    }, distance(previous.nominal,nominal) + (2.5 + excess) * dt);
+      x:intended.x-previous.eye.x, y:0, z:intended.z-previous.eye.z,
+    }, Math.hypot(previous.nominal.x-nominal.x,previous.nominal.z-nominal.z) + recoverySpeed * dt);
     intended = {
-      x:previous.eye.x+translation.x, y:previous.eye.y+translation.y, z:previous.eye.z+translation.z,
+      x:previous.eye.x+translation.x, y:intended.y, z:previous.eye.z+translation.z,
     };
   }
   intended = { ...intended, y: Math.max(intended.y, minimumY(intended)) };
-  let eye = previous ? slide(previous.eye,intended,surface.solids,padding) : intended;
+  let eye = intended;
+  if (previous) {
+    // Lifting past a real roof must continue even while the horizontal
+    // orbit path is sliding against its wall. Scaling a combined vector
+    // here starves the lift when the horizontal separation grows.
+    const level = slide(previous.eye,{ ...previous.eye,y:intended.y },surface.solids,padding);
+    const across = slide(level,{ ...intended,y:level.y },surface.solids,padding);
+    eye = sweep(previous.eye,across,surface.solids,padding) ? level : across;
+  }
 
   // A load can begin inside a solid at a new point. Raise the initial eye
   // outside it; motion between subsequent eyes is swept.

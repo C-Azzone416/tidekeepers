@@ -134,3 +134,75 @@ test('horizontal reversals suppress jitter and mid-drag tilt never releases buff
   }
   assert.ok(vertical>.018);
 });
+
+test('the moving orbit catches up promptly after a wall instead of carrying the old heading', () => {
+  const solid={ min:{x:0,y:0,z:-7},max:{x:4,y:5,z:-2} };
+  const box=new Box3(new Vector3(solid.min.x,solid.min.y,solid.min.z),new Vector3(solid.max.x,solid.max.y,solid.max.z));
+  const surface={ ground:flat,slopeBound:1,solids:[solid] };
+  const dt=1/60;
+  for (const stop of [140,200,240]) {
+    let player={ x:0,z:0 };
+    let state: OrbitPoseState | undefined;
+    let prior: Vector3 | undefined;
+    let yaw=0;
+    for(let i=0;i<=stop+60;i++) {
+      if(i&&i<=stop) {
+        yaw=i*Math.PI*2/240;
+        player={
+          x:player.x+.065*(-Math.sin(yaw)+.25*Math.cos(yaw)),
+          z:player.z+.065*(-Math.cos(yaw)-.25*Math.sin(yaw)),
+        };
+      }
+      const request={ ...orbit,yaw };
+      const pose=stepOrbitPose(player,request,projection,surface,i?dt:0,state);
+      state=pose.state;
+      const camera=cameraAt(pose);
+      for(const x of [-1,1]) for(const y of [-1,1]) {
+        const near=new Vector3(x,y,-1).unproject(camera);
+        assert.ok(!box.containsPoint(near) && near.y>0);
+      }
+      if(prior) {
+        assert.ok(prior.distanceTo(camera.position)<.28,`eye step at frame ${i}`);
+        for(const t of [.25,.5,.75]) assert.ok(!box.containsPoint(prior.clone().lerp(camera.position,t)));
+      }
+      prior=camera.position.clone();
+      if (i>=140) {
+        const fresh=stepOrbitPose(player,request,projection,surface,0);
+        close(fresh.correction,0);
+        const headingError=Math.abs(Math.atan2(
+          Math.sin(Math.atan2(pose.eye.x-player.x,pose.eye.z-player.z)-Math.atan2(fresh.eye.x-player.x,fresh.eye.z-player.z)),
+          Math.cos(Math.atan2(pose.eye.x-player.x,pose.eye.z-player.z)-Math.atan2(fresh.eye.x-player.x,fresh.eye.z-player.z)),
+        ));
+        assert.ok(headingError<.1,`stale heading at frame ${i}: ${headingError}`);
+        assert.ok(pose.correction<.45,`stale correction at frame ${i}: ${pose.correction}`);
+      }
+      if (i===stop+30) assert.ok(pose.correction<.02,`hold did not settle at frame ${i}`);
+    }
+  }
+});
+
+test('zero-net vertical spikes during a horizontal drag do not ratchet the pitch', () => {
+  const input=createLookInput();
+  assert.ok(input.start(1,0,0,true,0,false));
+  let x=0;
+  for(let cycle=0;cycle<8;cycle++) for(const y of [2,1.5,1,.5,0]) {
+    x+=3;
+    input.drag(1,x,y);
+    const delta=input.read(1/60,0,0);
+    assert.ok(delta.yaw<0);
+    close(delta.pitch,0);
+  }
+});
+
+test('after confirmed tilt the signed return stroke cancels the outbound movement', () => {
+  const input=createLookInput();
+  assert.ok(input.start(1,0,0,true,0,false));
+  let pitch=0;
+  let x=0;
+  for(const y of [1,2,3,2.5,2,1.5,1,.5,0]) {
+    x+=2;
+    input.drag(1,x,y);
+    pitch+=input.read(1/60,0,0).pitch;
+  }
+  close(pitch,0);
+});
