@@ -91,8 +91,9 @@ fields, AI or taming exist now.
 
 - Replace mock slots, or keep them as snap points, once #3 settles the world
   contract. See [contract.md](contract.md#moving-to-world-coordinates).
-- The engine decides how the player picks an item and aims (keyboard now, touch
-  later), and when the player counts as being at home.
+- This contract and mock cover slots and saves only. They do not define how the
+  player picks an item and aims in the engine, or when the player counts as
+  being at home. Those are engine (#5) integration details.
 
 ## Limits of the mock
 

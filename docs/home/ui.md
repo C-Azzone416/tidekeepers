@@ -21,10 +21,17 @@ and Escape cancels.
 
 ## Follow-camera acceptance
 
-Run each check in the integrated build with the follow camera at **360 × 800**
-and **1280 × 720** CSS pixels. Start with an empty home and unlock the lantern
+Run each check in the integrated build with the follow camera at a **narrow
+laptop window, 800 × 720**, and a **wide laptop window, 1280 × 720** CSS
+pixels. Start with an empty home and unlock the lantern
 before checking the occupied spot. Use the keyboard through the whole flow and
-verify that the on-screen controls are visible and usable at both sizes.
+verify that Confirm, Cancel, Put away and Close are visible and reachable by
+keyboard at both sizes.
+
+In the integrated build, drag with a mouse or trackpad to look and scroll with
+two fingers on the trackpad to zoom. The public Follow harness uses WASD or the
+arrow keys to move and Space to jump or climb. Use the keyboard for the
+decorating checks below.
 
 1. **Choose a spot behind the player.** Start placing the bench with the avatar
    between the camera and the intended spot. Approach from both sides of the

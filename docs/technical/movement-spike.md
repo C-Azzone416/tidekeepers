@@ -2,8 +2,8 @@
 
 **Decision.** This harness exercises the Follow camera with solid-colour primitives. It keeps the avatar
 and nearby ground readable in a low third-person view while showing the coast,
-horizon, and sky. Controls remain world-relative. WASD, arrow keys, or the
-direction pad move the avatar in the same world directions throughout a turn.
+horizon, and sky. Controls remain world-relative. WASD or the arrow keys move the avatar in the
+same world directions throughout a turn.
 
 ## Run and match the reference view
 
@@ -75,7 +75,7 @@ and on recovery both colour and shadow return.
      end of the box.
    - W 2.5 s → A 2 s → S+D 1.5 s. Repeat with a brief release between
      directions. Watch the rightward reversal and keep the avatar and
-     horizon in view. Repeat with a narrow and a wide canvas.
+     horizon in view. Repeat in a narrow and a wide laptop browser window.
 
 3. Walk up and over the grassy shoulder near (−5, −4) and back down at a
    diagonal. The camera should clear the uphill surface, avoid a ground flash
@@ -84,10 +84,8 @@ and on recovery both colour and shadow return.
    should stop at the crest and slide along the visible edge. For the north
    crest, reload and hold W at X=0 to approach through the clear central
    ground. The box route tests obstacle contact separately.
-4. Hold D, reverse to A, then release. Repeat W → S and drag the comparison
-   across left and right terrain features. Check for snap turns, oscillation,
+4. Hold D, reverse to A, then release. Repeat W → S. Check for snap turns, oscillation,
    backward camera flips, or continued movement after key release or tab blur.
-   Check the direction pad on touch hardware when available.
 5. In the diagonal route, check the brief recovery as the sightline moves
    around the box near Z≈−5.4. Both colour and shadow should return together.
    Continue through the second occlusion and confirm the shadow fades again.

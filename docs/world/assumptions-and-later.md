@@ -8,7 +8,7 @@ To be confirmed or changed by the lane that owns each one.
 |---|---|
 | Coordinates, collision shapes and entity definitions come from the shared world contract; none are set here | #3 |
 | Time of day and weather are fixed for the first playtest | Art (#2) |
-| Keyboard first; nothing in the layout needs precise or timed movement, which leaves room for touch | #3 |
+| Laptop keyboard first, with trackpad or mouse for the camera; nothing in the layout needs precise or timed movement | #3 |
 
 ## Agreed with Home (#4)
 
