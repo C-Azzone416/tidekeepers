@@ -1,4 +1,4 @@
-import { maxFrameSeconds, obstacles } from './movement.ts';
+import { avatarHalfWidth, maxFrameSeconds, obstacles } from './movement.ts';
 import type { Point } from './movement.ts';
 import { groundHeight, terrainSlopeBound } from './terrain.ts';
 
@@ -62,7 +62,7 @@ function fadeRock(eye: Point3, body: readonly Point3[], rock: Box): number {
 }
 
 export function stepFollow(
-  position: Point, travel: Point, elapsed: number, state: FollowState, aspect: number,
+  position: Point, travel: Point, elapsed: number, state: FollowState, aspect: number, feetY?: number,
 ) {
   const dt = Math.max(0, Math.min(maxFrameSeconds, elapsed));
   const speed = Math.hypot(travel.x, travel.z);
@@ -92,6 +92,14 @@ export function stepFollow(
   }
   const eye = { ...desired, y: eyeY };
   const target = { ...aim, y: aim.y + (eyeY - desired.y) * 0.5 };
-  const body = [0.32, 0.92, 1.62].map((y) => ({ ...position, y: floor + y }));
-  return { eye, target, state: { yaw }, rockOpacity: rockBoxes.map((rock) => fadeRock(eye, body, rock)) };
+  const body = [0.32, 0.92, 1.62].map((y) => ({ x: position.x, y: (feetY ?? floor) + y, z: position.z }));
+  const rockOpacity = rockBoxes.map((rock) => {
+    // The fade clearance band can extend above an otherwise clear platform.
+    // Keep it solid when both the avatar over its top and the eye clear it.
+    if (feetY !== undefined && feetY >= rock.max.y && eye.y >= rock.max.y
+      && position.x > rock.min.x - avatarHalfWidth && position.x < rock.max.x + avatarHalfWidth
+      && position.z > rock.min.z - avatarHalfWidth && position.z < rock.max.z + avatarHalfWidth) return 1;
+    return fadeRock(eye, body, rock);
+  });
+  return { eye, target, state: { yaw }, rockOpacity };
 }

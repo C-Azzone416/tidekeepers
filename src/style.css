@@ -74,6 +74,7 @@ button:focus-visible {
 }
 
 .direction-pad button[data-direction="north"] { grid-column: 2; }
+.direction-pad button[data-traverse] { grid-column: 1 / -1; }
 .direction-pad button[data-direction="west"] { grid-column: 1; }
 
 .message {

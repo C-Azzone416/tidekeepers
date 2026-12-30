@@ -4,8 +4,10 @@ import {
   PCFShadowMap, PerspectiveCamera, PlaneGeometry, Scene, SRGBColorSpace, WebGLRenderer,
 } from 'three';
 import { cameraFieldOfView, cameraNear, initialFollowState, rockBoxes, stepFollow } from './follow-camera';
-import { avatarHalfWidth, avatarHeight } from './movement';
+import { avatarHalfWidth, avatarHeight, bounds } from './movement';
 import type { Point } from './movement';
+import { createTraversal, rectangle } from './traversal';
+import type { PlayerState } from './traversal';
 import { createOccluder } from './occluder';
 import { groundHeight, terrainRadius, vertexHeight } from './terrain';
 
@@ -61,6 +63,12 @@ export function createScene(viewport: HTMLElement) {
   const occluders = rockBoxes.map(({ min, max }) => createOccluder(min, max));
   for (const { mesh } of occluders) scene.add(mesh);
 
+  const solids = rockBoxes.map(({ min, max }, i) => ({
+    id: `rock-${i}`, footprint: rectangle({ minX: min.x, maxX: max.x, minZ: min.z, maxZ: max.z }),
+    bottom: min.y, top: max.y, climbable: i !== 0,
+  }));
+  const traversal = createTraversal({ bounds, ground: groundHeight, solids: () => solids }, avatarHalfWidth, avatarHeight);
+
   const avatar = new Mesh(
     new CapsuleGeometry(avatarHalfWidth, avatarHeight - 2 * avatarHalfWidth, 8, 16),
     new MeshStandardMaterial({ color: 0xc25732, roughness: 0.9 }),
@@ -80,11 +88,11 @@ export function createScene(viewport: HTMLElement) {
     follow.updateProjectionMatrix();
   }
 
-  function render(position: Point, travel: Point, elapsed: number) {
+  function render(position: PlayerState, travel: Point, elapsed: number) {
     if (renderer.getPixelRatio() !== window.devicePixelRatio) resize();
     const { x, z } = position;
-    avatar.position.set(x, groundHeight(x, z) + avatarHeight / 2 - 0.035, z);
-    const { eye, target, state: next, rockOpacity } = stepFollow(position, travel, elapsed, state, follow.aspect);
+    avatar.position.set(x, position.traversal.height + avatarHeight / 2 - 0.035, z);
+    const { eye, target, state: next, rockOpacity } = stepFollow(position, travel, elapsed, state, follow.aspect, position.traversal.height);
     state = next;
     occluders.forEach(({ setOpacity }, index) => setOpacity(rockOpacity[index] ?? 1));
     follow.position.set(eye.x, eye.y, eye.z);
@@ -92,5 +100,5 @@ export function createScene(viewport: HTMLElement) {
     renderer.render(scene, follow);
   }
 
-  return { resize, render };
+  return { resize, render, traversal };
 }
