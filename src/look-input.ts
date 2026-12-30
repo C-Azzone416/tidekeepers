@@ -38,13 +38,13 @@ export function createLookInput() {
       const { pending } = pointer;
       const dx = x - pointer.x;
       const dy = y - pointer.y;
-      pointer.recentX = pointer.recentX * .58 + dx;
+      pointer.recentX = pointer.recentX * .58 + Math.abs(dx);
       pointer.recentY = pointer.recentY * .58 + dy;
       pending.horizontal = limit(pending.horizontal + dx, 260);
-      // Ignore vertical noise in predominantly sideways drags, but allow
-      // deliberate diagonal tilt or a change of direction mid-gesture.
-      if (Math.abs(pointer.recentY) >= Math.max(1.5, Math.abs(pointer.recentX) * .35) &&
-        Math.abs(dy) >= Math.abs(dx) * .24) {
+      // Compare direction rather than event size so slow, deliberate tilt
+      // registers. Apply only fresh vertical input when the gesture turns.
+      if (Math.abs(pointer.recentY) >= pointer.recentX * .20 &&
+        Math.abs(dy) >= Math.abs(dx) * .20) {
         pending.vertical = limit(pending.vertical + dy, 220);
       }
       pointer.x = x;

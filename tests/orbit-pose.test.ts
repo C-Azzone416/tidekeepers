@@ -96,3 +96,41 @@ test('sideways pointer noise cannot add tilt, while deliberate tilt and invert s
     assert.ok(invert ? pitch<-.08 : pitch>.08);
   }
 });
+
+test('low-speed vertical and coherent shallow diagonal drags retain their full tilt', () => {
+  for (const invert of [false,true]) {
+    for (const [dx,dy] of [[0,.5],[4,1]] as const) {
+      const look=createLookInput();
+      if (invert) look.invertTilt();
+      assert.ok(look.start(1,0,0,true,0,false));
+      let pitch=0;
+      for(let i=1;i<=24;i++) {
+        look.drag(1,dx*i,dy*i);
+        pitch+=look.read(1/60,0,0).pitch;
+      }
+      close(pitch,(invert ? -1 : 1)*24*dy*.00335);
+    }
+  }
+});
+
+test('horizontal reversals suppress jitter and mid-drag tilt never releases buffered noise', () => {
+  const look=createLookInput();
+  assert.ok(look.start(1,0,0,true,0,false));
+  let x=0;
+  let y=0;
+  for(let i=1;i<=40;i++) {
+    x+=i%2 ? 6:-6;
+    y+=.45;
+    look.drag(1,x,y);
+    close(look.read(1/60,0,0).pitch,0);
+  }
+  let vertical=0;
+  for(let i=1;i<=24;i++) {
+    y+=.5;
+    look.drag(1,x,y);
+    const delta=look.read(1/60,0,0).pitch;
+    assert.ok(delta>=0 && delta<=.5*.00335+1e-10);
+    vertical+=delta;
+  }
+  assert.ok(vertical>.018);
+});
