@@ -1,35 +1,32 @@
-# Laptop action controls
+# Laptop keyboard bindings
 
-These bindings apply to scenes that wire the keyboard action module to
-search and decorating. See the [Run it section](../../README.md#run-it)
-for the public Follow demo controls.
+## Public Follow demo
 
-## World actions
+Use **WASD** or the arrows to move and **Space** to jump or climb. The direction
+buttons and Jump / climb button also accept pointer input. The [demo README](../../README.md#run-it)
+describes the traversal course.
 
-Walk with **WASD** and face a target within reach. **E** triggers the action shown
-by the **E Search** or **E Decorate** prompt. The arrow keys look around during
-play, and **Space** jumps or climbs.
+## World actions and button lists
 
-## Decorating
+The [keyboard action module](../../src/keyboard-action.ts) resolves an **E**
+prompt by reach and avatar facing, with target ID breaking equal-distance
+ties. Its placement shortcuts include **E** to confirm, **R** to rotate, and
+**X** to put away. Directional slot navigation can inspect invalid spots so
+the placement validator can show why a spot is unavailable.
 
-- Use **Tab** and **Enter** to choose an item.
-- Use **WASD** or the arrow keys to move the preview between spots relative to
-  the camera.
-- The **Spot** selector uses native keyboard controls. From that selector,
-  **Tab** to the preview controls before pressing **E**, **R**, or **X**.
-- Press **R** to rotate, **E** to place, or **X** to put away the selected placed item.
-- **Escape** cancels a preview, closes Decorate, or opens the pause menu,
-  depending on the current screen.
+The [choice navigation module](../../src/choice-navigation.ts) can bind a
+panel's buttons by stable `data-nav-id`. On open, reset selection to the first
+available button or supply the ID to restore. The active button receives focus
+and the `is-active` class for visible styling. Disabled and hidden buttons are
+skipped.
 
-When you enter from the world, closing Decorate or resuming returns focus to
-the game so **Space** is ready for jumping. When you enter through a launcher
-button, focus returns to that button.
+- **W**, **A**, **Up**, **Left**, and **Shift+Tab** move backward. **S**, **D**,
+  **Down**, **Right**, and **Tab** move forward. Both directions wrap.
+- **E** and **Enter** activate the highlighted button. Choice navigation can
+  reserve **WASD** and arrows for spatial movement and **E** for a direct action.
+- The scene supplies **Escape** behavior and decides when a modal owns input.
+  Editable fields, browser modifiers, and native **Space** activation keep
+  their normal behavior.
 
-## Target selection
-
-The [keyboard action module](../../src/keyboard-action.ts) uses the avatar's
-facing and the target's distance to select the prompt and action. Equal
-distances resolve by target ID. Slot navigation can show an invalid spot and
-its placement reason. The placement validator decides whether placement can be
-confirmed. Shortcuts act once per physical press and preserve text entry and
-native widget activation.
+Observe each key press once and share that state across screens. A held key
+can then open a list or choose a button without also activating the next screen.
