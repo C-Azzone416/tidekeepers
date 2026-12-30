@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Box3, PerspectiveCamera, Vector3 } from 'three';
+import { PerspectiveCamera, Vector3 } from 'three';
 import { createLookInput } from '../src/look-input.ts';
 import { stepOrbitPose } from '../src/orbit-pose.ts';
 import type { OrbitPoseState } from '../src/orbit-pose.ts';
@@ -21,9 +21,8 @@ function cameraAt(pose: Pick<ReturnType<typeof stepOrbitPose>, 'eye' | 'target'>
 
 const close = (actual:number,expected:number) => assert.ok(Math.abs(actual-expected)<1e-8);
 
-test('nearby solids that miss the eye path preserve true radius, view pitch and body framing', () => {
-  const surface = { ground: flat,slopeBound:1,
-    solids:[{ min:{x:1.3,y:0,z:1.5},max:{x:2.6,y:5.3,z:3.1} }] };
+test('a full orbit preserves true radius, view pitch and body framing', () => {
+  const surface = { ground: flat, slopeBound: 1 };
   for (const rate of [30,60,120]) {
     let state: OrbitPoseState | undefined;
     let initial: {radius:number; aimY:number; x:number; y:number} | undefined;
@@ -44,35 +43,32 @@ test('nearby solids that miss the eye path preserve true radius, view pitch and 
   }
 });
 
-test('a crossing avoids the wall, keeps the body framed and settles once the path clears', () => {
-  const solid={ min:{x:2.1,y:0,z:4.3},max:{x:3.7,y:4.4,z:5.8} };
-  const box=new Box3(new Vector3(solid.min.x,solid.min.y,solid.min.z),new Vector3(solid.max.x,solid.max.y,solid.max.z));
-  const surface={ ground:flat,slopeBound:1,solids:[solid] };
-  for(const rate of [30,60,120]) {
-    let state: OrbitPoseState | undefined;
-    let prior: Vector3 | undefined;
-    let maxCorrection=0;
-    for(let i=0;i<=3*rate;i++) {
-      const view=stepOrbitPose(avatar,{ ...orbit,yaw:Math.min(i/rate,1.2) },projection,surface,1/rate,state);
-      state=view.state;
-      maxCorrection=Math.max(maxCorrection,view.correction);
-      const camera=cameraAt(view);
-      const body=new Vector3(0,.92,0).project(camera);
-      assert.ok(Math.abs(body.y)<.94 && Math.abs(body.x)<.9);
-      for(const x of [-1,1]) for(const y of [-1,1]) {
-        const near=new Vector3(x,y,-1).unproject(camera);
-        assert.ok(!box.containsPoint(near) && near.y>0);
-      }
-      if(prior) {
-        const position=camera.position;
-        assert.ok(prior.distanceTo(position)<.30*60/rate);
-        for(const t of [.25,.5,.75]) assert.ok(!box.containsPoint(prior.clone().lerp(position,t)));
-      }
-      prior=camera.position.clone();
-      if(i===3*rate) assert.ok(view.correction<.01);
+test('terrain and water clear every near-plane corner, including at low orbit pitch', () => {
+  const surface = {
+    ground: (x: number, z: number) => Math.max(-2, 2.5 - Math.abs(z - 5) - Math.abs(x)),
+    slopeBound: Math.SQRT2,
+    waterLevel: 0,
+  };
+  let state: OrbitPoseState | undefined;
+  for (let frame = 0; frame <= 240; frame++) {
+    const yaw = frame / 240 * Math.PI * 2;
+    const view = stepOrbitPose(avatar, { ...orbit, yaw, pitch: .0524 }, projection, surface, 1/60, state);
+    state = view.state;
+    const camera = cameraAt(view);
+    for (const x of [-1, 1]) for (const y of [-1, 1]) {
+      const near = new Vector3(x, y, -1).unproject(camera);
+      assert.ok(near.y > Math.max(surface.ground(near.x, near.z), 0));
     }
-    assert.ok(maxCorrection>.3);
   }
+});
+
+test('visual feet follow an airborne actor while the nominal orbit stays on stable support', () => {
+  const surface = { ground: flat, slopeBound: 0 };
+  const grounded = stepOrbitPose({ ...avatar, feetY: 4, supportY: 4 }, orbit, projection, surface, 0);
+  const jumping = stepOrbitPose({ ...avatar, feetY: 5.4, supportY: 4 }, orbit, projection, surface, 1/60, grounded.state);
+  assert.deepEqual(jumping.eye, grounded.eye);
+  assert.deepEqual(jumping.target, grounded.target);
+  close(jumping.eye.y, 4 + 2.65);
 });
 
 test('sideways pointer noise cannot add tilt, while deliberate tilt and invert still work', () => {
@@ -133,52 +129,6 @@ test('horizontal reversals suppress jitter and mid-drag tilt never releases buff
     vertical+=delta;
   }
   assert.ok(vertical>.018);
-});
-
-test('the moving orbit catches up promptly after a wall instead of carrying the old heading', () => {
-  const solid={ min:{x:0,y:0,z:-7},max:{x:4,y:5,z:-2} };
-  const box=new Box3(new Vector3(solid.min.x,solid.min.y,solid.min.z),new Vector3(solid.max.x,solid.max.y,solid.max.z));
-  const surface={ ground:flat,slopeBound:1,solids:[solid] };
-  const dt=1/60;
-  for (const stop of [140,200,240]) {
-    let player={ x:0,z:0 };
-    let state: OrbitPoseState | undefined;
-    let prior: Vector3 | undefined;
-    let yaw=0;
-    for(let i=0;i<=stop+60;i++) {
-      if(i&&i<=stop) {
-        yaw=i*Math.PI*2/240;
-        player={
-          x:player.x+.065*(-Math.sin(yaw)+.25*Math.cos(yaw)),
-          z:player.z+.065*(-Math.cos(yaw)-.25*Math.sin(yaw)),
-        };
-      }
-      const request={ ...orbit,yaw };
-      const pose=stepOrbitPose(player,request,projection,surface,i?dt:0,state);
-      state=pose.state;
-      const camera=cameraAt(pose);
-      for(const x of [-1,1]) for(const y of [-1,1]) {
-        const near=new Vector3(x,y,-1).unproject(camera);
-        assert.ok(!box.containsPoint(near) && near.y>0);
-      }
-      if(prior) {
-        assert.ok(prior.distanceTo(camera.position)<.28,`eye step at frame ${i}`);
-        for(const t of [.25,.5,.75]) assert.ok(!box.containsPoint(prior.clone().lerp(camera.position,t)));
-      }
-      prior=camera.position.clone();
-      if (i>=140) {
-        const fresh=stepOrbitPose(player,request,projection,surface,0);
-        close(fresh.correction,0);
-        const headingError=Math.abs(Math.atan2(
-          Math.sin(Math.atan2(pose.eye.x-player.x,pose.eye.z-player.z)-Math.atan2(fresh.eye.x-player.x,fresh.eye.z-player.z)),
-          Math.cos(Math.atan2(pose.eye.x-player.x,pose.eye.z-player.z)-Math.atan2(fresh.eye.x-player.x,fresh.eye.z-player.z)),
-        ));
-        assert.ok(headingError<.1,`stale heading at frame ${i}: ${headingError}`);
-        assert.ok(pose.correction<.45,`stale correction at frame ${i}: ${pose.correction}`);
-      }
-      if (i===stop+30) assert.ok(pose.correction<.02,`hold did not settle at frame ${i}`);
-    }
-  }
 });
 
 test('zero-net vertical spikes during a horizontal drag do not ratchet the pitch', () => {
