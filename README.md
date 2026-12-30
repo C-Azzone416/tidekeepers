@@ -13,8 +13,11 @@ npm run dev
 
 Then open <http://127.0.0.1:5173/>. Stop the server with Ctrl+C.
 
-Walk with WASD, the arrow keys, or the on-screen direction pad. Use the
-primitive coastal test scene to try the third-person Follow camera. The
+Walk with WASD, the arrow keys, or the on-screen direction pad. Press Space
+or tap Jump / climb to jump. Face a low or medium obstacle at close range
+to climb onto it. Walk off an edge to drop back to the ground. The test scene
+uses four box obstacles with flat tops. The small step is northeast of spawn at (2.3, -1.1), the medium rock
+is farther north at (3.5, -4), and the tall west rock blocks climbing. The
 [prototype guide](docs/technical/movement-spike.md) covers the reference view
 and manual checks. The [world contract](docs/technical/world-contract.md)
 describes terrain and collision.

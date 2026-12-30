@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { BasicDepthPacking, Box3, MeshDepthMaterial, PerspectiveCamera, Ray, Vector3 } from 'three';
 import { cameraFieldOfView, cameraNear, initialFollowState, rockBoxes, stepFollow } from '../src/follow-camera.ts';
-import { avatarHalfWidth, move, spawn } from '../src/movement.ts';
+import { avatarHalfWidth, avatarHeight, bounds, move, spawn } from '../src/movement.ts';
 import { createOccluder } from '../src/occluder.ts';
+import { createTraversal, rectangle } from '../src/traversal.ts';
 import { groundHeight, terrainRadius, terrainSlopeBound, vertexHeight } from '../src/terrain.ts';
 
 test('reload produces the documented comparison pose', () => {
@@ -43,7 +44,7 @@ test('the slab and its shadow fade together and recover without swapping materia
     { z: -9, expected: 'opaque' },
   ];
   for (const { z, expected } of stages) {
-    const { rockOpacity } = stepFollow({ x: -4.5, z }, { x: 0, z: 0 }, 1 / 60, initialFollowState, 16 / 9);
+    const { rockOpacity } = stepFollow({ x: -4.5, z }, { x: 0, z: 0 }, 1 / 60, initialFollowState, 16 / 9, groundHeight(-4.5, z));
     const opacity = rockOpacity[0]!;
     if (expected === 'opaque') assert.equal(opacity, 1);
     else if (expected === 'invisible') assert.equal(opacity, 0);
@@ -153,3 +154,87 @@ for (const { name, moves } of routes) {
     }
   });
 }
+
+test('the three climbable boxes stay opaque beneath the avatar through a second jump', () => {
+  const solids = rockBoxes.map(({ min, max }, i) => ({
+    id: `rock-${i}`,
+    footprint: rectangle({ minX: min.x, maxX: max.x, minZ: min.z, maxZ: max.z }),
+    bottom: min.y, top: max.y, climbable: i !== 0,
+  }));
+  const motor = createTraversal({ bounds, ground: groundHeight, solids: () => solids }, avatarHalfWidth, avatarHeight);
+  const dt = 1 / 60;
+  const aspect = 16 / 9;
+  const cases = [
+    { start: { x: 2.3, z: -0.25 }, facing: W, rock: 3 },
+    { start: { x: 3.5, z: -2.57 }, facing: W, rock: 1 },
+    { start: { x: 4.55, z: 4 }, facing: { x: 1, z: 0 }, rock: 2 },
+  ];
+  for (const { start, facing, rock } of cases) {
+    let player = motor.start(start, facing);
+    for (let frame = 0; frame < 40; frame++) player = motor.step(player, idle, facing, frame === 0, dt);
+    assert.equal(player.traversal.phase, 'grounded');
+    assert.equal(player.traversal.height, rockBoxes[rock]!.max.y);
+    const before = stepFollow(player, idle, dt, initialFollowState, aspect);
+    assert.equal(before.rockOpacity[rock], 0, 'terrain-relative body samples reproduce the original cut');
+    const view = stepFollow(player, idle, dt, initialFollowState, aspect, player.traversal.height);
+    assert.equal(view.rockOpacity[rock], 1);
+    assert.deepEqual(view.eye, before.eye);
+    assert.deepEqual(view.target, before.target);
+    const camera = new PerspectiveCamera(cameraFieldOfView, aspect, cameraNear, 1350);
+    camera.position.set(view.eye.x, view.eye.y, view.eye.z);
+    camera.lookAt(view.target.x, view.target.y, view.target.z);
+    camera.updateMatrixWorld();
+
+    for (let frame = 0; frame < 35; frame++) {
+      player = motor.step(player, idle, facing, frame === 0, dt);
+      if (frame === 0) assert.equal(player.traversal.phase, 'jump');
+      const shot = stepFollow(player, idle, dt, initialFollowState, aspect, player.traversal.height);
+      assert.equal(shot.rockOpacity[rock], 1);
+      assert.deepEqual(shot.eye, view.eye);
+      assert.deepEqual(shot.target, view.target);
+      for (const offset of [0.05, 1.62]) {
+        const sampledBody = new Vector3(player.x, player.traversal.height + offset, player.z).project(camera);
+        assert.ok(Math.abs(sampledBody.x) < 1 && Math.abs(sampledBody.y) < 1 && Math.abs(sampledBody.z) < 1,
+          `box ${rock}, jump frame ${frame}: body sample outside frame`);
+      }
+    }
+    assert.equal(player.traversal.phase, 'grounded');
+  }
+});
+
+test('terrain-referenced follow keeps a jumping player framed while a real foreground slab fades', () => {
+  const pos = { x: -4.5, z: -2.3 };
+  const floor = groundHeight(pos.x, pos.z);
+  const motor = createTraversal({ bounds, ground: groundHeight, solids: () => [] }, avatarHalfWidth, avatarHeight);
+  let player = motor.start(pos);
+  const dt = 1 / 60;
+  const aspect = 16 / 9;
+  const base = stepFollow(player, idle, dt, initialFollowState, aspect, floor);
+  const camera = new PerspectiveCamera(cameraFieldOfView, aspect, cameraNear, 1350);
+  camera.position.set(base.eye.x, base.eye.y, base.eye.z);
+  camera.lookAt(base.target.x, base.target.y, base.target.z);
+  camera.updateMatrixWorld();
+  const slab = rockBoxes[0]!;
+  const box = new Box3(new Vector3(slab.min.x, slab.min.y, slab.min.z),
+    new Vector3(slab.max.x, slab.max.y, slab.max.z));
+  let reachedMidair = false;
+  for (let frame = 0; frame < 35; frame++) {
+    player = motor.step(player, idle, W, frame === 0, dt);
+    const shot = stepFollow(player, idle, dt, initialFollowState, aspect, player.traversal.height);
+    assert.deepEqual(shot.eye, base.eye);
+    assert.deepEqual(shot.target, base.target);
+    for (const offset of [0.05, 1.62]) {
+      const projected = new Vector3(player.x, player.traversal.height + offset, player.z).project(camera);
+      assert.ok(Math.abs(projected.x) < 1 && Math.abs(projected.y) < 1);
+    }
+    if (player.traversal.height > floor + 0.35) {
+      reachedMidair = true;
+      const foot = new Vector3(player.x, player.traversal.height + 0.32, player.z);
+      const segment = foot.clone().sub(camera.position);
+      const hit = new Ray(camera.position, segment.clone().normalize()).intersectBox(box, new Vector3());
+      assert.ok(hit && hit.distanceTo(camera.position) < segment.length());
+      assert.equal(shot.rockOpacity[0], 0);
+    }
+  }
+  assert.ok(reachedMidair);
+});

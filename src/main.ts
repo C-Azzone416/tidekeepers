@@ -1,4 +1,6 @@
-import { move, spawn } from './movement';
+import { bindTraversalButton } from './traversal-button';
+import { isGameplayAction } from './traversal-input';
+import { maxFrameSeconds, spawn, walkSpeed } from './movement';
 import type { Point } from './movement';
 import { createScene } from './scene';
 
@@ -9,13 +11,14 @@ app.innerHTML = `
   <div class="viewport"></div>
   <header class="toolbar">
     <h1>Tidekeepers</h1>
-    <p class="keys">WASD or arrows to move</p>
+    <p class="keys">WASD or arrows to move · Space to jump or climb</p>
   </header>
   <div class="direction-pad" role="group" aria-label="Hold to move">
     <button type="button" data-direction="north" aria-label="Move north">↑</button>
     <button type="button" data-direction="west" aria-label="Move west">←</button>
     <button type="button" data-direction="south" aria-label="Move south">↓</button>
     <button type="button" data-direction="east" aria-label="Move east">→</button>
+    <button type="button" data-traverse>Jump / climb</button>
   </div>
   <p class="message" role="status" hidden></p>
 `;
@@ -34,11 +37,17 @@ const bindings = new Map<string, Direction>([
 
 function start() {
   const view = createScene(viewport);
+  let action = false;
+  bindTraversalButton(app!.querySelector<HTMLButtonElement>('[data-traverse]')!, () => { action = true; });
   const keys = new Map<string, Direction>();
   const pointers = new Map<number, Direction>();
 
   window.addEventListener('keydown', (event) => {
     if (event.ctrlKey || event.metaKey || event.altKey) return;
+    if (isGameplayAction(event)) {
+      event.preventDefault();
+      if (!event.repeat) action = true;
+    }
     const direction = bindings.get(event.code);
     if (direction) {
       event.preventDefault();
@@ -51,6 +60,7 @@ function start() {
     const direction = button.dataset.direction as Direction;
     button.addEventListener('pointerdown', (event) => {
       if (event.button !== 0) return;
+      event.preventDefault();
       button.setPointerCapture(event.pointerId);
       pointers.set(event.pointerId, direction);
     });
@@ -59,11 +69,12 @@ function start() {
     }
   }
 
-  let position = spawn;
+  let position = view.traversal.start(spawn);
   let previous: number | undefined;
   let frameId = 0;
 
   function clearInput() {
+    action = false;
     keys.clear();
     pointers.clear();
     previous = undefined;
@@ -89,7 +100,10 @@ function start() {
       z += directions[direction].z;
     }
     const elapsed = (now - (previous ?? now)) / 1000;
-    const next = move(position, { x, z }, elapsed);
+    const dt = Math.min(maxFrameSeconds, elapsed);
+    const scale = dt * walkSpeed / Math.max(1, Math.hypot(x, z));
+    const next = dt > 0 ? view.traversal.step(position, { x: x * scale, z: z * scale }, { x, z }, action, dt) : position;
+    if (dt > 0) action = false;
     view.render(next, { x: next.x - position.x, z: next.z - position.z }, elapsed);
     position = next;
     previous = now;
