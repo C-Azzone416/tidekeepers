@@ -22,12 +22,13 @@ is farther north at (3.5, -4), and the tall west rock blocks climbing. The
 and manual checks. The [world contract](docs/technical/world-contract.md)
 describes terrain and collision.
 
-## Keyboard action reference
+## Reusable keyboard controls
 
 Scenes that use the [keyboard action module](src/keyboard-action.ts) can bind
 **E** to interact or place, **R** to rotate, **X** to put away, and **Escape**
-to cancel or close the current panel. See the
-[laptop binding guide](docs/keyboard-action/README.md) for details.
+to cancel or close the current panel. The [choice navigation module](src/choice-navigation.ts)
+handles button lists with game keys. The [laptop binding guide](docs/keyboard-action/README.md)
+covers both modules.
 
 ## Feedback
 
