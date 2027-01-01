@@ -89,8 +89,9 @@ and on recovery both colour and shadow return.
 5. In the diagonal route, check the brief recovery as the sightline moves
    around the box near Z≈−5.4. Both colour and shadow should return together.
    Continue through the second occlusion and confirm the shadow fades again.
-6. On the native canvas, record 10 seconds still at spawn and 20 seconds
-   moving through the box corner and hill. Record median and 95th-percentile
+6. An unchanged view is not drawn again, so a still player shows the cost of
+   skipped frames. On the native canvas, record 10 seconds still at spawn and
+   20 seconds moving through the box corner and hill. Record median and 95th-percentile
    frame times and note frames over 16.7 ms on a 60 Hz display.
 
 See the [world contract](world-contract.md) for coordinates, collision, and

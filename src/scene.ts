@@ -78,6 +78,7 @@ export function createScene(viewport: HTMLElement) {
 
   const follow = new PerspectiveCamera(cameraFieldOfView, 1, cameraNear, 1350);
   let state = initialFollowState;
+  let drawn: number[] = [];
 
   function resize() {
     const { clientWidth: width, clientHeight: height } = viewport;
@@ -86,14 +87,25 @@ export function createScene(viewport: HTMLElement) {
     renderer.setSize(width, height, false);
     follow.aspect = width / height;
     follow.updateProjectionMatrix();
+    drawn = [];
   }
+
+  // A browser may drop the image of a hidden page, so draw again on return.
+  const redraw = () => { drawn = []; };
+  document.addEventListener('visibilitychange', redraw);
+  window.addEventListener('pageshow', redraw);
 
   function render(position: PlayerState, travel: Point, elapsed: number) {
     if (renderer.getPixelRatio() !== window.devicePixelRatio) resize();
-    const { x, z } = position;
-    avatar.position.set(x, position.traversal.height + avatarHeight / 2 - 0.035, z);
-    const { eye, target, state: next, rockOpacity } = stepFollow(position, travel, elapsed, state, follow.aspect, position.traversal.height);
+    const { x, z, traversal: { height } } = position;
+    const { eye, target, state: next, rockOpacity } = stepFollow(position, travel, elapsed, state, follow.aspect, height);
     state = next;
+    // Everything that moves or fades. The canvas keeps its last image, so an
+    // unchanged frame needs no drawing. Resizing clears the canvas and this list.
+    const frame = [x, height, z, eye.x, eye.y, eye.z, target.x, target.y, target.z, ...rockOpacity];
+    if (frame.every((value, index) => value === drawn[index])) return;
+    drawn = frame;
+    avatar.position.set(x, height + avatarHeight / 2 - 0.035, z);
     occluders.forEach(({ setOpacity }, index) => setOpacity(rockOpacity[index] ?? 1));
     follow.position.set(eye.x, eye.y, eye.z);
     follow.lookAt(target.x, target.y, target.z);
