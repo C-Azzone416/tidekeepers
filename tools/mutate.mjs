@@ -7,16 +7,16 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
 const targets = {
-  traversal: ['src/traversal.ts', ['traversal', 'follow-camera']],
-  session: ['src/feedback/session.ts', ['feedback']],
+  traversal: ['src/traversal.ts', ['traversal', 'traversal-rules', 'follow-camera']],
+  session: ['src/feedback/session.ts', ['feedback', 'feedback-rules']],
   'follow-camera': ['src/follow-camera.ts', ['follow-camera']],
-  'keyboard-action': ['src/keyboard-action.ts', ['keyboard-action']],
-  'choice-navigation': ['src/choice-navigation.ts', ['choice-navigation']],
-  'look-input': ['src/look-input.ts', ['look-input', 'orbit-pose']],
-  'orbit-pose': ['src/orbit-pose.ts', ['orbit-pose']],
-  'camera-visibility': ['src/camera-visibility.ts', ['camera-visibility']],
-  'traversal-button': ['src/traversal-button.ts', ['traversal-button']],
-  'traversal-input': ['src/traversal-input.ts', ['traversal']],
+  'keyboard-action': ['src/keyboard-action.ts', ['keyboard-action', 'control-rules']],
+  'choice-navigation': ['src/choice-navigation.ts', ['choice-navigation', 'control-rules']],
+  'look-input': ['src/look-input.ts', ['look-input', 'look-settings', 'orbit-pose']],
+  'orbit-pose': ['src/orbit-pose.ts', ['orbit-pose', 'control-rules']],
+  'camera-visibility': ['src/camera-visibility.ts', ['camera-visibility', 'control-rules']],
+  'traversal-button': ['src/traversal-button.ts', ['traversal-button', 'control-rules']],
+  'traversal-input': ['src/traversal-input.ts', ['traversal', 'traversal-rules']],
   terrain: ['src/terrain.ts', ['movement', 'follow-camera']],
 };
 const swaps = [
