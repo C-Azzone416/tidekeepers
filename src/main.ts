@@ -8,22 +8,6 @@ import { createScene } from './scene';
 const app = document.querySelector<HTMLElement>('#app');
 if (!app) throw new Error('Missing #app element');
 
-app.innerHTML = `
-  <div class="viewport"></div>
-  <header class="toolbar">
-    <h1>Tidekeepers</h1>
-    <p class="keys">WASD or arrows to move · Space to jump or climb</p>
-  </header>
-  <div class="direction-pad" role="group" aria-label="Hold to move">
-    <button type="button" data-direction="north" aria-label="Move north">↑</button>
-    <button type="button" data-direction="west" aria-label="Move west">←</button>
-    <button type="button" data-direction="south" aria-label="Move south">↓</button>
-    <button type="button" data-direction="east" aria-label="Move east">→</button>
-    <button type="button" data-traverse>Jump / climb</button>
-  </div>
-  <p class="message" role="status" hidden></p>
-`;
-
 const viewport = app.querySelector<HTMLElement>('.viewport')!;
 const message = app.querySelector<HTMLElement>('.message')!;
 
