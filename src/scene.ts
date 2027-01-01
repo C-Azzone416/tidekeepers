@@ -90,6 +90,11 @@ export function createScene(viewport: HTMLElement) {
     drawn = [];
   }
 
+  // A browser may drop the image of a hidden page, so draw again on return.
+  const redraw = () => { drawn = []; };
+  document.addEventListener('visibilitychange', redraw);
+  window.addEventListener('pageshow', redraw);
+
   function render(position: PlayerState, travel: Point, elapsed: number) {
     if (renderer.getPixelRatio() !== window.devicePixelRatio) resize();
     const { x, z, traversal: { height } } = position;
