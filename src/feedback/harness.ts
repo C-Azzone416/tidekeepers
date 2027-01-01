@@ -18,8 +18,7 @@ const mock: FeedbackAdapter = {
     await new Promise((resolve) => setTimeout(resolve, 300));
     const existing = receipts.get(report.id);
     if (existing) return existing;
-    const retry = tried.has(report.id);
-    if (!retry) {
+    if (!tried.has(report.id)) {
       await prepareLocalFeedback({
         blob: report.screenshot ?? null,
         notes: report.notes,
@@ -32,10 +31,10 @@ const mock: FeedbackAdapter = {
           capturedAt: new Date().toISOString(),
         },
       });
+      tried.add(report.id);
+      if (mode === 'failed') throw new Error('Mock delivery failed');
+      if (mode === 'queued') return { state: 'queued' };
     }
-    tried.add(report.id);
-    if (!retry && mode === 'failed') throw new Error('Mock delivery failed');
-    if (!retry && mode === 'queued') return { state: 'queued' };
     const receipt = { state: 'received', reportId: report.id } as const;
     receipts.set(report.id, receipt);
     return receipt;

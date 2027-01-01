@@ -1,4 +1,4 @@
-import type { CameraBox, CameraPoint } from './orbit-pose.ts';
+import type { CameraBox, CameraPoint, Projection } from './orbit-pose.ts';
 
 /** All probes use world coordinates. The shell can include multiple roof or wall meshes. */
 export type CameraShell = Readonly<{
@@ -8,7 +8,6 @@ export type CameraShell = Readonly<{
 }>;
 
 type CameraView = Readonly<{ eye: CameraPoint; target: CameraPoint }>;
-type Projection = Readonly<{ near: number; fieldOfView: number; aspect: number }>;
 const axes = ['x', 'y', 'z'] as const;
 
 /** How far along the segment it enters the padded box, or undefined when it misses. */

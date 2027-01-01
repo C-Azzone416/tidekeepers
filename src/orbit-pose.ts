@@ -10,7 +10,7 @@ type Surface = Readonly<{
   slopeBound: number;
   waterLevel?: number;
 }>;
-type Projection = Readonly<{ near: number; fieldOfView: number; aspect: number }>;
+export type Projection = Readonly<{ near: number; fieldOfView: number; aspect: number }>;
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 const settle = (time: number, rate: number) => Math.exp(-time * rate);
