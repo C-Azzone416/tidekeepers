@@ -74,8 +74,12 @@ process.on('exit', () => {
   if (profile) rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
 });
 
-// Count draws and note the first frame that starts after one, before any page script runs.
+// Before any page script runs, count frames and draws, and note the first frame that starts
+// after a draw. Losing the graphics makes the whole run fail, since drawing then stops.
 const probe = `{
+  addEventListener('webglcontextlost', () => console.error('The graphics context was lost'), true);
+  window.__frames = 0;
+  requestAnimationFrame(function count() { window.__frames++; requestAnimationFrame(count); });
   const draw = WebGL2RenderingContext.prototype.drawElements;
   window.__draws = 0;
   WebGL2RenderingContext.prototype.drawElements = function (...args) {
@@ -106,7 +110,7 @@ async function launch() {
   profile = mkdtempSync(join(tmpdir(), 'tidekeepers-chrome-'));
   const child = spawn(chrome, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`,
     '--no-first-run', '--no-default-browser-check', '--disable-background-networking', '--disable-component-update',
-    '--disable-sync', '--disable-extensions', '--use-mock-keychain', '--disable-features=BackForwardCache',
+    '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1', '--disable-sync', '--disable-extensions', '--use-mock-keychain', '--disable-features=BackForwardCache',
     '--window-size=1280,800', 'about:blank'], { stdio: 'ignore' });
   browser = child;
   const failed = new Promise((_, fail) => child.once('error', fail));
@@ -173,9 +177,10 @@ async function measureLoads(results) {
   const { send, open } = await launch();
   // Alternate builds so a change in machine load affects both. CPU is slowed
   // four times to lift the differences above timer noise. Run -1 is a warm-up.
-  await send('Emulation.setCPUThrottlingRate', { rate: 4 });
+  // Set it for every load, in case changing page resets it.
   for (let run = -1; run < runs; run++) {
     for (const name of run % 2 ? ['old', 'new'] : ['new', 'old']) {
+      await send('Emulation.setCPUThrottlingRate', { rate: 4 });
       const { paint, scene } = await open(name);
       if (run < 0) continue;
       results[name].paint.push(paint);
@@ -185,53 +190,73 @@ async function measureLoads(results) {
   await closeBrowser();
 }
 
-// Ten seconds of walking and jumping around the tall rock, in a Chrome that has loaded nothing else.
+// Stand still, walk and jump around the tall rock, then stop, in a Chrome that has loaded
+// nothing else. Drawing is given per frame, so a slow frame rate cannot look like a saving.
 async function measureScene(name, result) {
   const { send, evaluate, open } = await launch();
   const heap = async () => (await send('Performance.getMetrics')).metrics.find((metric) => metric.name === 'JSHeapUsedSize').value;
   const key = (type, code) => send('Input.dispatchKeyEvent', { type, code, key: code === 'Space' ? ' ' : code.at(-1).toLowerCase() });
+  const counts = () => evaluate('({ frames: window.__frames, draws: window.__draws })');
+  async function count(action) {
+    const before = await counts();
+    await action();
+    const after = await counts();
+    const frames = after.frames - before.frames;
+    if (!frames) throw new Error(`${name}: no frames ran`);
+    return { frames, draws: after.draws - before.draws };
+  }
   await open(name);
   await wait(500);
-  const idleStart = await evaluate('window.__draws');
-  await wait(3000);
-  const walkStart = await evaluate('window.__draws');
-  result.idleDraws = walkStart - idleStart;
+  result.untouched = await count(() => wait(3000));
   await send('HeapProfiler.collectGarbage');
   result.highestHeap = 0;
-  for (const code of ['KeyW', 'KeyA', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyW', 'KeyD', 'KeyS', 'KeyA']) {
-    await key('keyDown', code);
-    await key('keyDown', 'Space');
-    await key('keyUp', 'Space');
-    for (let sample = 0; sample < 10; sample++) {
-      await wait(100);
-      result.highestHeap = Math.max(result.highestHeap, await heap());
+  result.walking = await count(async () => {
+    for (const code of ['KeyW', 'KeyA', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyW', 'KeyD', 'KeyS', 'KeyA']) {
+      await key('keyDown', code);
+      await key('keyDown', 'Space');
+      await key('keyUp', 'Space');
+      for (let sample = 0; sample < 10; sample++) {
+        await wait(100);
+        result.highestHeap = Math.max(result.highestHeap, await heap());
+      }
+      await key('keyUp', code);
     }
-    await key('keyUp', code);
-  }
-  result.walkDraws = await evaluate('window.__draws') - walkStart;
+  });
+  // The camera eases back for a few seconds after a sideways walk.
+  result.stopped = await count(() => wait(3000));
   await send('HeapProfiler.collectGarbage');
   result.settledHeap = await heap();
   await closeBrowser();
+}
+
+function failOnProblems() {
+  if (problems.length) throw new Error(`Do not use these figures. Page errors: ${problems.join('; ')}`);
 }
 
 async function measure() {
   await new Promise((done, fail) => server.once('error', fail).listen(port, '127.0.0.1', done));
   const results = { old: { paint: [], scene: [] }, new: { paint: [], scene: [] } };
   await measureLoads(results);
-  for (const name of ['old', 'new']) await measureScene(name, results[name]);
+  failOnProblems();
+  const loads = ({ paint, scene }) => ({
+    'first contentful paint': Math.round(median(paint)), 'frame after first draw': Math.round(median(scene)),
+  });
+  console.log(`Median of ${runs} loads in ms, with the CPU slowed 4 times`);
+  console.table({ old: loads(results.old), new: loads(results.new) });
+  for (const name of ['old', 'new']) {
+    console.log(`${name} first contentful paint`, results[name].paint.map(Math.round).join(' '));
+    console.log(`${name} frame after first draw`, results[name].scene.map(Math.round).join(' '));
+  }
 
-  const row = ({ paint, scene, idleDraws, walkDraws, highestHeap, settledHeap }) => ({
-    'first paint ms (CPU 4x slower)': Math.round(median(paint)),
-    'frame after first draw ms (CPU 4x slower)': Math.round(median(scene)),
-    'draw calls, 3 s still': idleDraws, 'draw calls, 10 s walk': walkDraws,
+  for (const name of ['old', 'new']) await measureScene(name, results[name]);
+  failOnProblems();
+  const perFrame = ({ frames, draws }) => `${(draws / frames).toFixed(2)} (${draws} in ${frames})`;
+  const scene = ({ untouched, walking, stopped, highestHeap, settledHeap }) => ({
+    'before any movement': perFrame(untouched), walking: perFrame(walking), 'first 3 s after walking': perFrame(stopped),
     'highest sampled heap MB': +(highestHeap / 1e6).toFixed(2), 'settled heap MB': +(settledHeap / 1e6).toFixed(2),
   });
-  console.table({ old: row(results.old), new: row(results.new) });
-  for (const name of ['old', 'new']) {
-    console.log(`${name} first paint`, results[name].paint.map(Math.round).join(' '));
-    console.log(`${name} first frame`, results[name].scene.map(Math.round).join(' '));
-  }
-  if (problems.length) throw new Error(`Page errors: ${problems.join('; ')}`);
+  console.log('Draw calls per frame and JavaScript memory. One sample each, so repeat the script to judge the spread');
+  console.table({ old: scene(results.old), new: scene(results.new) });
 }
 
 const interrupted = new Promise((_, fail) => {
