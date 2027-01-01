@@ -1,4 +1,4 @@
-import type { CameraBox, CameraPoint } from './orbit-pose.ts';
+import type { CameraBox, CameraPoint, Projection } from './orbit-pose.ts';
 
 /** All probes use world coordinates. The shell can include multiple roof or wall meshes. */
 export type CameraShell = Readonly<{
@@ -8,25 +8,29 @@ export type CameraShell = Readonly<{
 }>;
 
 type CameraView = Readonly<{ eye: CameraPoint; target: CameraPoint }>;
-type Projection = Readonly<{ near: number; fieldOfView: number; aspect: number }>;
 const axes = ['x', 'y', 'z'] as const;
 
-export function intersectsCameraBounds(from: CameraPoint, to: CameraPoint, box: CameraBox) {
+/** How far along the segment it enters the padded box, or undefined when it misses. */
+export function boxEntry(from: CameraPoint, to: CameraPoint, box: CameraBox, padding = 0) {
   let start = 0;
   let end = 1;
   for (const axis of axes) {
     const travel = to[axis] - from[axis];
-    const low = box.min[axis] - from[axis];
-    const high = box.max[axis] - from[axis];
+    const low = box.min[axis] - padding - from[axis];
+    const high = box.max[axis] + padding - from[axis];
     if (travel === 0) {
-      if (low > 0 || high < 0) return false;
+      if (low > 0 || high < 0) return;
       continue;
     }
     start = Math.max(start, Math.min(low / travel, high / travel));
     end = Math.min(end, Math.max(low / travel, high / travel));
-    if (start > end) return false;
+    if (start > end) return;
   }
-  return start < 1;
+  return start;
+}
+
+export function intersectsCameraBounds(from: CameraPoint, to: CameraPoint, box: CameraBox) {
+  return (boxEntry(from, to, box) ?? 1) < 1;
 }
 
 export function cameraShellOpacities(

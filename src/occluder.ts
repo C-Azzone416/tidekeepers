@@ -1,7 +1,7 @@
 import { BasicDepthPacking, BoxGeometry, Mesh, MeshDepthMaterial, MeshStandardMaterial } from 'three';
-import type { Point3 } from './follow-camera.ts';
+import type { CameraPoint } from './orbit-pose.ts';
 
-export function createOccluder(min: Point3, max: Point3) {
+export function createOccluder(min: CameraPoint, max: CameraPoint) {
   const surface = new MeshStandardMaterial({ color: 0x918a7c, roughness: 1, transparent: true });
   // Three's BasicDepthPacking passes opacity into the alpha-hashed depth
   // shader. With fixed light and geometry the same depth samples survive

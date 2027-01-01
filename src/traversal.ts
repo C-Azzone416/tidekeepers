@@ -264,24 +264,15 @@ export function createTraversal(world: TraversalWorld, radius: number, avatarHei
       const top = s.surfaceAt ? landingHeight(s.surfaceAt, end) : s.top;
       if (top === undefined || top <= height + epsilon || top - height > maxClimbHeight || !safe(end, top)) continue;
       const route = { x: end.x - p.x, z: end.z - p.z };
-      let clearance = top;
-      let terrainHigh = -Infinity;
-      for (let i = 1; i <= 12; i++) {
-        const point = at(fraction * i / 12);
-        clearance = Math.max(clearance, s.surfaceAt?.(point)?.height ?? top);
-        terrainHigh = Math.max(terrainHigh, world.ground(point.x, point.z));
-      }
+      const samples = Array.from({ length: 12 }, (_, i) => at(fraction * (i + 1) / 12));
+      const clearance = Math.max(top, ...samples.map(point => s.surfaceAt?.(point)?.height ?? top));
+      const terrainHigh = Math.max(...samples.map(({ x, z }) => world.ground(x, z)));
       if (terrainHigh > clearance || clearance - height > maxClimbHeight
-        || solids.some((other) => other !== s && (
-          (other.bottom < clearance + avatarHeight && other.top > height && inside(p, other.expanded))
-          || (other.bottom < clearance + avatarHeight && other.top > top + epsilon
-            && interval(p, route, other.expanded))
+        || solids.some((other) => other !== s && other.bottom < clearance + avatarHeight && (
+          (other.top > height && inside(p, other.expanded))
+          || (other.top > top + epsilon && interval(p, route, other.expanded))
         ))) continue;
-      let passable = true;
-      for (let i = 1; i <= 12; i++) {
-        if (!safe(at(fraction * i / 12), clearance)) passable = false;
-      }
-      if (!passable) continue;
+      if (!samples.every(point => safe(point, clearance))) continue;
       return {
         start: { x: p.x, z: p.z }, end, from: height, top, clearance,
         ledge: { id: s.id, contact, top },
