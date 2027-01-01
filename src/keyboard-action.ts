@@ -81,11 +81,14 @@ export function isRepeatedButtonEnter(event: Pick<KeyboardEvent, 'key' | 'target
   return event.key === 'Enter' && !first && !!button;
 }
 
-const directions = new Map<string, Point>([
-  ['KeyW', { x: 0, z: -1 }], ['ArrowUp', { x: 0, z: -1 }],
-  ['KeyS', { x: 0, z: 1 }], ['ArrowDown', { x: 0, z: 1 }],
-  ['KeyA', { x: -1, z: 0 }], ['ArrowLeft', { x: -1, z: 0 }],
-  ['KeyD', { x: 1, z: 0 }], ['ArrowRight', { x: 1, z: 0 }],
+export const directions = {
+  north: { x: 0, z: -1 }, west: { x: -1, z: 0 },
+  south: { x: 0, z: 1 }, east: { x: 1, z: 0 },
+} satisfies Record<string, Point>;
+export type Direction = keyof typeof directions;
+export const directionKeys = new Map<string, Direction>([
+  ['KeyW', 'north'], ['ArrowUp', 'north'], ['KeyA', 'west'], ['ArrowLeft', 'west'],
+  ['KeyS', 'south'], ['ArrowDown', 'south'], ['KeyD', 'east'], ['ArrowRight', 'east'],
 ]);
 
 export function keyboardAction(code: string, mode: 'play' | 'choices' | 'preview' | 'blocked') {
@@ -94,6 +97,6 @@ export function keyboardAction(code: string, mode: 'play' | 'choices' | 'preview
   if (code === 'KeyE') return { type: 'confirm' } as const;
   if (code === 'KeyR') return { type: 'rotate' } as const;
   if (code === 'KeyX') return { type: 'putAway' } as const;
-  const direction = directions.get(code);
-  if (direction) return { type: 'move', direction } as const;
+  const direction = directionKeys.get(code);
+  if (direction) return { type: 'move', direction: directions[direction] } as const;
 }

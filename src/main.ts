@@ -1,7 +1,8 @@
+import { directionKeys, directions } from './keyboard-action';
+import type { Direction } from './keyboard-action';
 import { bindTraversalButton } from './traversal-button';
 import { isGameplayAction } from './traversal-input';
 import { maxFrameSeconds, spawn, walkSpeed } from './movement';
-import type { Point } from './movement';
 import { createScene } from './scene';
 
 const app = document.querySelector<HTMLElement>('#app');
@@ -25,15 +26,6 @@ app.innerHTML = `
 
 const viewport = app.querySelector<HTMLElement>('.viewport')!;
 const message = app.querySelector<HTMLElement>('.message')!;
-const directions = {
-  north: { x: 0, z: -1 }, west: { x: -1, z: 0 },
-  south: { x: 0, z: 1 }, east: { x: 1, z: 0 },
-} satisfies Record<string, Point>;
-type Direction = keyof typeof directions;
-const bindings = new Map<string, Direction>([
-  ['KeyW', 'north'], ['ArrowUp', 'north'], ['KeyA', 'west'], ['ArrowLeft', 'west'],
-  ['KeyS', 'south'], ['ArrowDown', 'south'], ['KeyD', 'east'], ['ArrowRight', 'east'],
-]);
 
 function start() {
   const view = createScene(viewport);
@@ -48,7 +40,7 @@ function start() {
       event.preventDefault();
       if (!event.repeat) action = true;
     }
-    const direction = bindings.get(event.code);
+    const direction = directionKeys.get(event.code);
     if (direction) {
       event.preventDefault();
       keys.set(event.code, direction);
