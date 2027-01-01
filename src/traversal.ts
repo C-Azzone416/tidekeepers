@@ -121,10 +121,13 @@ export function createTraversal(world: TraversalWorld, radius: number, avatarHei
     return { enter, exit };
   }
 
+  function inBounds(p: Point) {
+    return p.x >= world.bounds.minX + radius && p.x <= world.bounds.maxX - radius
+      && p.z >= world.bounds.minZ + radius && p.z <= world.bounds.maxZ - radius;
+  }
+
   function safe(p: Point, height: number) {
-    const { minX, maxX, minZ, maxZ } = world.bounds;
-    return p.x >= minX + radius && p.x <= maxX - radius && p.z >= minZ + radius && p.z <= maxZ - radius
-      && (world.canOccupy?.(p, height) ?? true);
+    return inBounds(p) && (world.canOccupy?.(p, height) ?? true);
   }
 
   function blocks(s: Solid, feet: number) {
@@ -268,8 +271,8 @@ export function createTraversal(world: TraversalWorld, radius: number, avatarHei
         || solids.some((other) => other !== s && other.bottom < clearance + avatarHeight && (
           (other.top > height && inside(p, other.expanded))
           || (other.top > top + epsilon && interval(p, route, other.expanded))
-        ))
-        || !samples.every(point => safe(point, clearance))) continue;
+        ))) continue;
+      if (!samples.every(point => safe(point, clearance))) continue;
       return {
         start: { x: p.x, z: p.z }, end, from: height, top, clearance,
         ledge: { id: s.id, contact, top },
